@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#008EFA">
+  <title>Personal Work Hub</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --hub-blue: #008EFA;
+      --hub-blue-dark: #006fc7;
+      --hub-ink: #172638;
+      --hub-muted: #61748b;
+      --hub-line: #dce8f4;
+      --hub-page: #f6f9fd;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; margin: 0; }
+    body { background: var(--hub-page); color: var(--hub-ink); font-family: Vazirmatn, Tahoma, sans-serif; }
+    button, a { font: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #80c7ff; outline-offset: 3px; }
+    .hub-header { min-height: 88px; display: flex; align-items: center; gap: 18px; padding: 12px clamp(20px, 5vw, 72px); background: #fff; border-top: 4px solid var(--hub-blue); border-bottom: 1px solid var(--hub-line); direction: ltr; }
+    .hub-brand { display: flex; align-items: center; gap: 22px; min-width: 0; text-decoration: none; }
+    .hub-logo { width: 92px; height: 58px; object-fit: contain; }
+    .hub-title { margin: 0; color: #143d68; font-size: clamp(21px, 2.5vw, 28px); font-weight: 800; letter-spacing: -.035em; }
+    .back-home { margin-inline-start: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 14px; border: 1px solid #cddaea; border-radius: 11px; background: #fff; color: #26384e; cursor: pointer; }
+    .back-home:hover { border-color: #a8caeb; background: #f5faff; }
+    .back-home svg { width: 18px; height: 18px; color: var(--hub-blue-dark); }
+    .home-main { width: min(1060px, calc(100% - 40px)); margin: clamp(48px, 9vh, 96px) auto 80px; }
+    .task-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .task-card { min-height: 226px; display: flex; flex-direction: column; justify-content: space-between; padding: 28px; border: 1px solid var(--hub-line); border-radius: 20px; background: #fff; box-shadow: 0 8px 28px rgba(20, 61, 104, .055); text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .task-card:hover { transform: translateY(-4px); border-color: #acd7fa; box-shadow: 0 16px 34px rgba(20, 87, 145, .12); }
+    .task-icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 15px; background: #eaf5ff; color: var(--hub-blue); }
+    .task-icon svg { width: 29px; height: 29px; }
+    .task-copy { margin-top: 25px; }
+    .task-title { margin: 0; color: #16375c; font-size: clamp(25px, 3vw, 34px); line-height: 1.2; font-weight: 800; letter-spacing: -.035em; direction: ltr; text-align: left; }
+    .task-description { margin: 10px 0 0; color: var(--hub-muted); font-size: 16px; line-height: 1.8; text-align: right; direction: rtl; }
+    .contract-page { width: min(1060px, calc(100% - 40px)); min-height: 240px; margin: 48px auto; padding: 36px; border: 1px solid var(--hub-line); border-radius: 18px; background: #fff; box-shadow: 0 8px 28px rgba(20, 61, 104, .045); }
+    .contract-page h2 { margin: 0; color: #16375c; font-size: 28px; direction: ltr; text-align: left; }
+    .contract-page p { margin: 12px 0 0; color: var(--hub-muted); font-size: 16px; text-align: right; }
+    .merchant-frame { display: block; width: 100%; min-height: 100vh; height: 100vh; border: 0; background: #f7faff; }
+    @media (max-width: 700px) {
+      .hub-header { min-height: 76px; padding-inline: 16px; gap: 12px; }
+      .hub-brand { gap: 12px; }
+      .hub-logo { width: 68px; height: 46px; }
+      .hub-title { font-size: 20px; }
+      .back-home { min-height: 38px; padding: 6px 10px; }
+      .task-grid { grid-template-columns: 1fr; gap: 14px; }
+      .home-main { margin-top: 32px; }
+      .task-card { min-height: 196px; padding: 23px; }
+      .contract-page { margin: 24px auto; padding: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .task-card { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="hub-header" id="hub-header">
+    <a class="hub-brand" id="hub-logo-home" href="/" aria-label="Personal Work Hub home">
+      <img class="hub-logo" src="/snapp-pay-logo-header.png" alt="SnappPay">
+      <h1 class="hub-title" id="hub-title">Personal Work Hub</h1>
+    </a>
+    <button class="back-home" id="hub-back-home" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5v9a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20.5v-7h6v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>بازگشت</span>
+    </button>
+  </header>
+
+  <main class="home-main" id="home-workspace" hidden>
+    <nav class="task-grid" aria-label="Task workspaces">
+      <a class="task-card" href="/merchant-matching" data-workspace="merchant-matching">
+        <div class="task-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h12m0 0-3-3m3 3-3 3M20 17H8m0 0 3 3m-3-3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h3m10 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="task-copy">
+          <h2 class="task-title">Merchant Matching</h2>
+          <p class="task-description" lang="fa" dir="rtl">مقایسه و تطبیق اطلاعات مرچنت‌ها</p>
+        </div>
+      </a>
+
+      <a class="task-card" href="/contract-review" data-workspace="contract-review">
+        <div class="task-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 4v4h4M8.5 12h5m-5 3.5h2.5m1.5 2 1.5 1.5 3.5-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="task-copy">
+          <h2 class="task-title">Contract Review</h2>
+          <p class="task-description" lang="fa" dir="rtl">بررسی، دسته‌بندی و تخصیص قراردادها</p>
+        </div>
+      </a>
+    </nav>
+  </main>
+
+  <main class="contract-page" id="contract-review-workspace" hidden>
+    <h2>Contract Review</h2>
+    <p lang="fa" dir="rtl">بررسی، دسته‌بندی و تخصیص قراردادها</p>
+  </main>
+
+  <iframe class="merchant-frame" id="merchant-workspace" title="Merchant Matching workspace" hidden></iframe>
+
+  <script>
+    (() => {
+      const home = document.getElementById("home-workspace");
+      const contract = document.getElementById("contract-review-workspace");
+      const merchant = document.getElementById("merchant-workspace");
+      const title = document.getElementById("hub-title");
+      const back = document.getElementById("hub-back-home");
+      let merchantLoaded = false;
+
+      function routeFromPath() {
+        const parts = location.pathname.split("/").filter(Boolean);
+        if (parts[0] === "merchant-matching") return "merchant-matching";
+        if (parts[0] === "contract-review") return "contract-review";
+        return "home";
+      }
+
+      function renderWorkspace(route) {
+        const current = route || routeFromPath();
+        const isMerchant = current === "merchant-matching";
+        const isContract = current === "contract-review";
+        home.hidden = isMerchant || isContract;
+        contract.hidden = !isContract;
+        merchant.hidden = !isMerchant;
+        document.getElementById("hub-header").hidden = isMerchant;
+        back.hidden = !isContract;
+        title.textContent = isContract ? "Contract Review" : "Personal Work Hub";
+        document.title = isMerchant
+          ? "Merchant Matching · Personal Work Hub"
+          : isContract
+            ? "Contract Review · Personal Work Hub"
+            : "Personal Work Hub";
+
+        if (isMerchant && !merchantLoaded) {
+          merchant.src = "/merchant-matching/workspace";
+          merchantLoaded = true;
+        }
+      }
+
+      function navigate(path) {
+        if (location.pathname !== path) history.pushState({}, "", path);
+        renderWorkspace();
+      }
+
+      document.querySelectorAll("[data-workspace]").forEach(card => {
+        card.addEventListener("click", event => {
+          event.preventDefault();
+          navigate("/" + card.dataset.workspace);
+        });
+      });
+      document.getElementById("hub-logo-home").addEventListener("click", event => {
+        event.preventDefault();
+        navigate("/");
+      });
+      back.addEventListener("click", () => navigate("/"));
+
+      window.addEventListener("message", event => {
+        if (event.origin !== location.origin) return;
+        if (event.data && event.data.type === "personal-work-hub:navigate-home") navigate("/");
+      });
+      window.addEventListener("popstate", () => renderWorkspace());
+      renderWorkspace();
+    })();
+  </script>
+</body>
+</html>

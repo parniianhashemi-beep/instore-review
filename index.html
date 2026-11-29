@@ -48,7 +48,8 @@
   button { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   a { color: var(--blue); }
-  body.signed-out > header, body.signed-out > .wrap { display: none; }
+  body.signed-out > .wrap { display: none; }
+  body.signed-out #help-toggle, body.signed-out #open-sheet { display: none; }
   .auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
   .auth-card { width: min(440px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 8px 28px #172b4d12; }
   .auth-card h1 { font-size: 1.25rem; }
@@ -431,11 +432,16 @@
   <div class="head-inner">
     <div class="brand-title"><h1>بررسی فعال‌سازی حضوری</h1></div>
     <div class="head-tools">
-      <div class="brand-logo-frame"><img class="brand-logo" src="/snapp-pay-logo-header.png" alt="لوگوی اسنپ‌پی"></div>
+      <a class="brand-logo-frame" id="merchant-logo-home" href="/" aria-label="بازگشت به صفحهٔ خانه">
+        <img class="brand-logo" src="/snapp-pay-logo-header.png" alt="لوگوی اسنپ‌پی">
+      </a>
       <div class="head-actions">
         <button type="button" class="ghost" id="help-toggle">راهنما</button>
         <a class="ghost" id="open-sheet" href="https://docs.google.com/spreadsheets/d/1YF81MqW8l3GKwwQCj74c8HfaBDEaN6hpOgGXgmtqA6I/edit" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">باز کردن شیت گزارش</a>
-        <button type="button" class="ghost" id="logout" hidden>خروج</button>
+        <a class="ghost" id="back-home" href="/" aria-label="بازگشت به صفحهٔ خانه">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5v9a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20.5v-7h6v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>بازگشت</span>
+        </a>
       </div>
     </div>
   </div>
@@ -2990,10 +2996,16 @@
       if (!document.body.classList.contains("signed-out")) maybeTour();
     }
   }
-  document.getElementById("logout").addEventListener("click", async () => {
-    await fetch("/auth/logout", { method: "POST", cache: "no-store" }).catch(() => {});
-    window.location.reload();
-  });
+  function navigateHome(event) {
+    if (event) event.preventDefault();
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "personal-work-hub:navigate-home" }, window.location.origin);
+      return;
+    }
+    window.location.assign("/");
+  }
+  document.getElementById("back-home").addEventListener("click", navigateHome);
+  document.getElementById("merchant-logo-home").addEventListener("click", navigateHome);
   if (!Logic) showError("منطق صفحه بارگذاری نشد.");
   else boot();
 })();
