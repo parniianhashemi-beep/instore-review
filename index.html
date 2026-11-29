@@ -65,7 +65,7 @@
   }
   .card.ok { border-top-color: #b7e0c4; background: #e7f6ec; }
   .card.warn { border-top-color: #ead98a; background: #fff6d6; }
-  #card-box-done { border-top-color: #b9d4ef; background: #e7f1fb; }
+  #card-box-rename { border-top-color: #f0d2b0; background: #fff0e0; }
   #chip-rename { background: #fff0e0; border-color: #f0d2b0; }
   #chip-rename.on { background: #ffe4c7; border-color: #e8c09a; color: var(--ink); }
   .card .k { margin: 0; color: var(--muted); font-size: 12px; }
@@ -343,10 +343,10 @@
 <div class="wrap">
   <div class="cards" id="cards">
     <article class="card" id="card-box-all"><p class="k">همه درخواست‌ها</p><p class="num" id="card-all" data-testid="card-all">—</p></article>
-    <article class="card" id="card-box-queue"><p class="k">در صف بررسی</p><p class="num" id="card-queue" data-testid="card-queue">—</p></article>
+    <article class="card" id="card-box-reviewed"><p class="k">بررسی‌شده تا الان</p><p class="num" id="card-reviewed" data-testid="card-reviewed">—</p></article>
     <article class="card ok" id="card-box-ready"><p class="k">آماده فعال‌سازی</p><p class="num" id="card-ready" data-testid="card-ready">—</p></article>
-    <article class="card warn" id="card-box-manual"><p class="k">نیازمند بررسی دستی</p><p class="num" id="card-manual" data-testid="card-manual">—</p></article>
-    <article class="card" id="card-box-done"><p class="k">تغییر نام انجام شد</p><p class="num" id="card-done" data-testid="card-done">—</p></article>
+    <article class="card" id="card-box-rename"><p class="k">تغییر نام</p><p class="num" id="card-rename" data-testid="card-rename">—</p></article>
+    <article class="card warn" id="card-box-manual"><p class="k">بررسی دستی</p><p class="num" id="card-manual" data-testid="card-manual">—</p></article>
   </div>
   <div class="action">
     <p class="status-line" id="status-line">در حال خواندن پنج تب گزارش. نوشتن فقط روی همان پنج تب است.</p>
@@ -370,13 +370,17 @@
       <h2 id="results-title">نتیجه بررسی‌ها</h2>
       <button type="button" class="ghost" id="help-inline">راهنمای تصمیم</button>
     </div>
+    <div class="filters" id="channel-filters" role="group" aria-label="سایت یا سوشال">
+      <button type="button" class="chip on" id="channel-all" data-channel="all">همه</button>
+      <button type="button" class="chip" id="channel-site" data-channel="website">سایت</button>
+      <button type="button" class="chip" id="channel-social" data-channel="social">سوشال</button>
+    </div>
     <div class="filters">
       <button type="button" class="chip on" id="chip-all" data-filter="all">همه</button>
       <button type="button" class="chip" id="chip-ready" data-filter="ready">آماده فعال‌سازی</button>
       <button type="button" class="chip" id="chip-rename" data-filter="rename">اسم جدید</button>
       <button type="button" class="chip" id="chip-manual" data-filter="manual">دستی</button>
       <input id="search" type="search" placeholder="جست‌وجو، شناسه یا اسم" autocomplete="off" data-testid="search">
-      <label class="check" id="web-only-label"><input type="checkbox" id="web-only" data-testid="web-only"> دسته‌بندی بر اساس فروشگاه آنلاین</label>
     </div>
     <div id="rules" hidden>
       <p>اسم آنلاین = آماده فعال‌سازی، اسم جدید = نیاز به تغییر نام، دستی = نیازمند بررسی دستی. در شیت، پیشنهاد بررسی دستی «بررسی دستی» و پیشنهاد تغییر نام «فعال‌سازی با اسم جدید» نوشته می‌شود. تب تغییر نام انجام شد فقط سرستون ۱۴تایی نمونه را دارد.</p>
@@ -1307,8 +1311,8 @@
   let idx = 0;
   let page = 0;
   let filter = "all";
+  let channel = "all";
   let query = "";
-  let webOnly = false;
   let decisions = {};
   let persistTimer = 0;
   let running = false;
@@ -1423,18 +1427,20 @@
   function paintCards() {
     const dash = !meta;
     const c = tally();
+    const reviewed = c.ready + c.rename + c.manual;
     document.getElementById("card-all").textContent = dash ? "—" : String(c.raw);
-    document.getElementById("card-queue").textContent = dash ? "—" : String(c.queue);
+    document.getElementById("card-reviewed").textContent = dash ? "—" : String(reviewed);
     document.getElementById("card-ready").textContent = dash ? "—" : String(c.ready);
+    document.getElementById("card-rename").textContent = dash ? "—" : String(c.rename);
     document.getElementById("card-manual").textContent = dash ? "—" : String(c.manual);
-    document.getElementById("card-done").textContent = dash ? "—" : "0";
   }
   function visibleIndices() {
     const out = [];
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       const status = (item.review && item.review.status) || MANUAL;
-      if (webOnly && item.mode !== "website") continue;
+      if (channel === "website" && item.mode !== "website") continue;
+      if (channel === "social" && item.mode !== "social") continue;
       if (filter === "ready" && status !== READY) continue;
       if (filter === "rename" && status !== RENAME) continue;
       if (filter === "manual" && status !== MANUAL) continue;
@@ -1454,8 +1460,15 @@
     return el("a", { class: "ltr", href, target: "_blank", rel: "noopener noreferrer", referrerpolicy: "no-referrer" }, [String(url)]);
   }
   function paintChips() {
-    document.querySelectorAll(".chip").forEach((chip) => {
+    document.querySelectorAll("[data-filter]").forEach((chip) => {
       const on = chip.getAttribute("data-filter") === filter;
+      chip.classList.toggle("on", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function paintChannels() {
+    document.querySelectorAll("[data-channel]").forEach((chip) => {
+      const on = chip.getAttribute("data-channel") === channel;
       chip.classList.toggle("on", on);
       chip.setAttribute("aria-pressed", on ? "true" : "false");
     });
@@ -1818,6 +1831,7 @@
     showError("");
     paintCards();
     paintChips();
+    paintChannels();
     paintTable();
     renderView();
     setStatus(statusText());
@@ -2086,6 +2100,8 @@
     lastPerSecond = 0;
     reviewChecked = 0;
     paintReviewProgress(0, 100);
+    const reviewed = document.getElementById("card-reviewed");
+    if (reviewed) reviewed.textContent = "0";
   }
   function paintReviewProgress(perSecond, remaining) {
     const box = document.getElementById("review-progress");
@@ -2112,6 +2128,8 @@
     lastPerSecond = Math.max(0, checked - first.checked);
     reviewChecked = checked;
     paintReviewProgress(lastPerSecond, remaining);
+    const reviewed = document.getElementById("card-reviewed");
+    if (reviewed) reviewed.textContent = String(checked);
   }
   async function readReviewProgress(res) {
     if (!res.ok) {
@@ -2219,10 +2237,10 @@
     const steps = [
       { page: "خانه", sel: "h1", title: "این صفحه", body: "اینجا درخواست‌های فعال‌سازی فروشگاه حضوری را می‌بینید. شمارنده‌ها بالا هستند و دکمهٔ آبی نتیجه را در شیت می‌نویسد." },
       { page: "خانه", sel: "#card-box-all", title: "همه درخواست‌ها", body: "تعداد همهٔ درخواست‌هایی که از شیت خوانده شده است." },
-      { page: "خانه", sel: "#card-box-queue", title: "در صف بررسی", body: "درخواست‌هایی که هنوز تعیین تکلیف نشده‌اند." },
+      { page: "خانه", sel: "#card-box-reviewed", title: "بررسی‌شده تا الان", body: "تعداد درخواست‌هایی که تا این لحظه بررسی شده‌اند." },
       { page: "خانه", sel: "#card-box-ready", title: "آماده فعال‌سازی", body: "درخواست‌هایی که نامشان با یک فروشنده در شیت یکی است." },
-      { page: "خانه", sel: "#card-box-manual", title: "نیازمند بررسی دستی", body: "درخواست‌هایی که یک فروشندهٔ مشخص برایشان پیدا نشده است." },
-      { page: "خانه", sel: "#card-box-done", title: "تغییر نام انجام شد", body: "این کارت برای نام‌هایی است که تغییرشان تمام شده. برنامه این تب را فقط با سرستون می‌نویسد." },
+      { page: "خانه", sel: "#card-box-rename", title: "تغییر نام", body: "درخواست‌هایی که نامشان باید عوض شود." },
+      { page: "خانه", sel: "#card-box-manual", title: "بررسی دستی", body: "درخواست‌هایی که یک فروشندهٔ مشخص برایشان پیدا نشده است." },
       { page: "خانه", sel: "#status-line", title: "وضعیت", body: "این خط می‌گوید برنامه الان چه کار می‌کند." },
       { page: "خانه", sel: "#preview-label", title: "پیش‌نمایش", body: "اگر این را روشن کنید، دکمهٔ آبی فقط نتیجه را نشان می‌دهد و شیت را عوض نمی‌کند." },
       { page: "خانه", sel: "#run", title: "دکمهٔ آبی", body: "یک بار بزنید. پنج تب خروجی کامل پاک می‌شود و نتیجهٔ تازه از اول نوشته می‌شود. چیزی به ته جدول اضافه نمی‌شود و تب‌های منبع دست نمی‌خورند." },
@@ -2233,8 +2251,8 @@
       { page: "نتیجه‌ها", sel: "#chip-ready", title: "اسم آنلاین", body: "فقط ردیف‌های آمادهٔ فعال‌سازی را نشان می‌دهد." },
       { page: "نتیجه‌ها", sel: "#chip-rename", title: "اسم جدید", body: "فقط ردیف‌هایی را نشان می‌دهد که نامشان باید عوض شود." },
       { page: "نتیجه‌ها", sel: "#chip-manual", title: "دستی", body: "فقط ردیف‌هایی را نشان می‌دهد که باید دستی دیده شوند." },
+      { page: "نتیجه‌ها", sel: "#channel-filters", title: "سایت و سوشال", body: "سایت فقط درخواست‌های سایت را نشان می‌دهد و سوشال فقط درخواست‌های شبکهٔ اجتماعی را." },
       { page: "نتیجه‌ها", sel: "#search", title: "جست‌وجو", body: "شناسه یا اسم را بنویسید تا همان ردیف پیدا شود." },
-      { page: "نتیجه‌ها", sel: "#web-only-label", title: "فروشگاه آنلاین", body: "فقط درخواست‌هایی را نشان می‌دهد که لینکشان سایت است، نه شبکهٔ اجتماعی." },
       { page: "نتیجه‌ها", sel: "[data-testid='queue-table']", title: "جدول", body: "روی یک ردیف بزنید تا جزئیات همان درخواست پایین صفحه باز شود." },
       { page: "نتیجه‌ها", sel: "#pager", title: "صفحه‌ها", body: "اگر ردیف‌ها زیاد باشند، با این دکمه‌ها صفحهٔ بعدی و قبلی جدول را می‌بینید.", when: "pager" },
       { page: "یک درخواست", sel: "[data-testid='queue-table']", title: "صفحهٔ یک درخواست", body: "برای دیدن این صفحه، یک ردیف از جدول را انتخاب کنید. نام، لینک و دلیل همان درخواست پایین می‌آید.", when: "nodetail" },
@@ -2369,12 +2387,15 @@
   document.getElementById("next").addEventListener("click", () => step(1));
   document.getElementById("page-prev").addEventListener("click", () => { page -= 1; paintTable(); });
   document.getElementById("page-next").addEventListener("click", () => { page += 1; paintTable(); });
-  document.getElementById("web-only").addEventListener("change", (event) => {
-    webOnly = event.target.checked;
-    page = 0;
-    paintTable();
+  document.querySelectorAll("[data-channel]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      channel = chip.getAttribute("data-channel") || "all";
+      page = 0;
+      paintChannels();
+      paintTable();
+    });
   });
-  document.querySelectorAll(".chip").forEach((chip) => {
+  document.querySelectorAll("[data-filter]").forEach((chip) => {
     chip.addEventListener("click", () => {
       filter = chip.getAttribute("data-filter") || "all";
       page = 0;
@@ -2488,6 +2509,7 @@
     showError("");
     paintCards();
     paintChips();
+    paintChannels();
     paintTable();
     renderView();
     setStatus(statusText());
