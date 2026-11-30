@@ -102,6 +102,12 @@
 .contract-column-grip:hover { background: #b7d9f3; }
 .contract-table-wrap th button { border: 0; padding: 0; color: inherit; background: transparent; font: inherit; font-weight: 700; }
 .contract-page #contract-main-panel .contract-table-wrap th button { min-height: 0; border: 0; padding: 2px; color: #31577c; background: transparent; font-size: 13px; }
+.contract-page #contract-main-panel .contract-table-wrap #contract-table { min-width: 1450px; }
+.contract-page #contract-main-panel .contract-table-wrap #contract-table th button {
+  width: auto !important; min-height: 0 !important; padding: 2px !important;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+.contract-page #contract-main-panel .contract-table-wrap #contract-table td { word-break: normal; overflow-wrap: normal; }
 .contract-table-wrap table { width: 100%; min-width: 810px; border-collapse: collapse; text-align: start; font-size: 13px; }
 .contract-table-wrap th, .contract-table-wrap td { text-align: start; padding: 9px 10px; border-bottom: 1px solid #e8eff7; }
 .contract-table-wrap th { background: #f3f8fd; color: #31577c; white-space: nowrap; }

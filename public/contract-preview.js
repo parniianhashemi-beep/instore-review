@@ -294,7 +294,7 @@
       const move = current => {
         const width = Math.max(70, startWidth + (startX - current.clientX));
         header.style.width = width + "px";
-        table.style.width = Math.max(810, startTableWidth + width - startWidth) + "px";
+        table.style.width = Math.max(1450, startTableWidth + width - startWidth) + "px";
       };
       const finish = () => {
         grip.removeEventListener("pointermove", move);
