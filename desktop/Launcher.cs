@@ -1,11 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
-using System.Reflection;
-using System.Text.RegularExpressions;
-using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 internal static class Launcher
@@ -17,63 +13,54 @@ internal static class Launcher
     {
         try
         {
-            var host = new Uri(ReleaseConfig.AppOrigin, UriKind.Absolute);
-            Version installed = Assembly.GetExecutingAssembly().GetName().Version;
-            var request = (HttpWebRequest)WebRequest.Create(new Uri(host, "/desktop-release"));
-            request.AllowAutoRedirect = false;
-            request.Timeout = 7000;
-            request.ReadWriteTimeout = 7000;
-            request.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
-            Dictionary<string, object> release;
-            using (var response = (HttpWebResponse)request.GetResponse())
-            using (var reader = new StreamReader(response.GetResponseStream()))
+            string root = AppDomain.CurrentDomain.BaseDirectory;
+            string node = Path.Combine(root, "node.exe");
+            if (!File.Exists(node)) node = "node.exe";
+            string server = Path.Combine(root, "app", "desktop", "server.mjs");
+            if (!File.Exists(server)) server = Path.Combine(root, "desktop", "server.mjs");
+            var start = new ProcessStartInfo(node, "\"" + server + "\"")
             {
-                if (response.StatusCode != HttpStatusCode.OK) throw new InvalidDataException();
-                char[] buffer = new char[4097];
-                int length = reader.ReadBlock(buffer, 0, buffer.Length);
-                if (length == buffer.Length) throw new InvalidDataException();
-                release = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(new string(buffer, 0, length));
-            }
-
-            Version published;
-            if (!Version.TryParse(Convert.ToString(release["version"]) + ".0", out published))
-                throw new InvalidDataException();
-            if (published > installed)
+                WorkingDirectory = Directory.GetParent(server).Parent.FullName,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            start.EnvironmentVariables["PORT"] = "4173";
+            start.EnvironmentVariables["LONGTAIL_DESKTOP"] = "1";
+            using (var process = Process.Start(start))
             {
-                object rawUrl;
-                string download = release.TryGetValue("downloadUrl", out rawUrl) ? rawUrl as string : null;
-                if (download == null || !Regex.IsMatch(download, @"\Ahttps://drive\.google\.com/file/d/[A-Za-z0-9_-]{10,200}/view\z"))
+                WaitReady();
+                string edge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
+                if (!File.Exists(edge))
+                    edge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft", "Edge", "Application", "msedge.exe");
+                if (!File.Exists(edge))
                 {
-                    Show("نسخهٔ " + published.ToString(3) + " لازم است. فایل نصب هنوز در دسترس نیست.");
+                    Show("برای پنجرهٔ برنامه، Microsoft Edge باید نصب باشد.");
                     return;
                 }
-                if (MessageBox.Show("نسخهٔ " + published.ToString(3) + " آماده است. صفحهٔ دانلود در Google Drive باز شود؟",
-                    Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information,
-                    MessageBoxDefaultButton.Button1, MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading) == DialogResult.Yes)
-                    Process.Start(download);
-                return;
+                var window = Process.Start(edge, "--app=\"http://127.0.0.1:4173/\"");
+                window.WaitForExit();
+                if (!process.HasExited) process.Kill();
             }
-            if (published < installed)
-            {
-                Show("نسخهٔ میزبان قدیمی‌تر است. پس از به‌روزرسانی میزبان دوباره تلاش کنید.");
-                return;
-            }
-
-            string edge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-                "Microsoft", "Edge", "Application", "msedge.exe");
-            if (!File.Exists(edge))
-                edge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                    "Microsoft", "Edge", "Application", "msedge.exe");
-            if (!File.Exists(edge))
-            {
-                Show("برای باز کردن پنجرهٔ برنامه، Microsoft Edge باید نصب باشد.");
-                return;
-            }
-            Process.Start(edge, "--app=\"" + host.AbsoluteUri + "\"");
         }
         catch (Exception)
         {
-            Show("ارتباط با برنامه برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");
+            Show("برنامه باز نشد. Node و فایل‌های برنامه را کنار نصب‌کننده بررسی کنید.");
+        }
+    }
+
+    private static void WaitReady()
+    {
+        for (int i = 0; i < 40; i++)
+        {
+            try
+            {
+                var request = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:4173/");
+                request.Timeout = 500;
+                using (var response = (HttpWebResponse)request.GetResponse())
+                    if (response.StatusCode == HttpStatusCode.OK) return;
+            }
+            catch (WebException) { }
+            System.Threading.Thread.Sleep(250);
         }
     }
 

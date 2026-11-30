@@ -1,0 +1,183 @@
+function copyRenameSuggestionsToNewFlow() {
+  const REPORT_SPREADSHEET_ID =
+    "1YF81MqW8l3GKwwQCj74c8HfaBDEaN6hpOgGXgmtqA6I";
+  const NEW_FLOW_TAB = "New Flow";
+  const RENAME_TAB = "نیاز به تغییر نام";
+  const REQUIRED_N = "ONLINE SITE EXISTS - DUPLICATE NAME KEPT";
+  const PURPLE = "#E6D6F5";
+
+  const lock = LockService.getDocumentLock();
+  lock.waitLock(30000);
+
+  try {
+    const newFlowSpreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    const newFlow = newFlowSpreadsheet.getSheetByName(NEW_FLOW_TAB);
+    const reportSpreadsheet = SpreadsheetApp.openById(REPORT_SPREADSHEET_ID);
+    const renameSheet = reportSpreadsheet.getSheetByName(RENAME_TAB);
+
+    if (!newFlow) throw new Error("تب New Flow پیدا نشد.");
+    if (!renameSheet) throw new Error("تب «نیاز به تغییر نام» پیدا نشد.");
+
+    const report = renameSheet.getDataRange().getDisplayValues();
+    if (report.length < 2) {
+      newFlowSpreadsheet.toast("ردیفی در تب «نیاز به تغییر نام» پیدا نشد.");
+      return;
+    }
+
+    const normalizeHeader = value => String(value || "")
+      .replace(/\u200c/g, "")
+      .replace(/\s+/g, "")
+      .trim()
+      .toLowerCase();
+
+    const headers = report[0].map(normalizeHeader);
+    const findColumn = aliases =>
+      headers.findIndex(header =>
+        aliases.some(alias => header === normalizeHeader(alias))
+      );
+
+    const faCol = findColumn(["پیشنهاد نام فارسی"]);
+    const enCol = findColumn(["پیشنهاد نام انگلیسی"]);
+    const idCol = findColumn(["شناسه درخواست", "شناسه قرارداد", "کد قرارداد"]);
+
+    if (faCol < 0 || enCol < 0 || idCol < 0) {
+      throw new Error("ستون‌های نام پیشنهادی یا شناسه پیدا نشد.");
+    }
+
+    const normalizeId = value =>
+      String(value || "").replace(/\s+/g, "").trim().toUpperCase();
+
+    const renameIds = new Set();
+    const suggestions = new Map();
+    const conflicts = new Set();
+
+    for (let i = 1; i < report.length; i++) {
+      const row = report[i];
+      const id = normalizeId(row[idCol]);
+      const fa = String(row[faCol] || "").trim();
+      const en = String(row[enCol] || "").trim();
+
+      if (!id) continue;
+      renameIds.add(id);
+
+      // فقط پیشنهادهای کامل برای نوشتن در I و L استفاده می‌شوند.
+      if (!fa || !en) continue;
+
+      const previous = suggestions.get(id);
+      if (previous && (previous.fa !== fa || previous.en !== en)) {
+        conflicts.add(id);
+      } else if (!conflicts.has(id)) {
+        suggestions.set(id, { fa, en });
+      }
+    }
+
+    const lastRow = newFlow.getLastRow();
+    if (lastRow < 2) {
+      newFlowSpreadsheet.toast("ردیفی در New Flow پیدا نشد.");
+      return;
+    }
+
+    // A تا Z: شناسه در A، شرط‌ها در N، P و Z
+    const rows = newFlow.getRange(2, 1, lastRow - 1, 26).getDisplayValues();
+    const updates = [];
+    const purpleRows = [];
+    let eligible = 0;
+    let missingSuggestion = 0;
+    let conflictingIds = 0;
+
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const n = String(row[13] || "").trim(); // N
+      const p = String(row[15] || "").trim(); // P
+      const z = String(row[25] || "").trim(); // Z
+
+      if (n !== REQUIRED_N || p !== "" || z !== "") continue;
+
+      const id = normalizeId(row[0]); // A
+      if (!id || !renameIds.has(id)) continue;
+
+      eligible++;
+      const sheetRow = i + 2;
+      purpleRows.push(sheetRow);
+
+      if (conflicts.has(id)) {
+        conflictingIds++;
+        continue;
+      }
+
+      const proposal = suggestions.get(id);
+      if (!proposal) {
+        missingSuggestion++;
+        continue;
+      }
+
+      // مقدارهای قبلی I و L در ردیف‌های واجد شرط بازنویسی می‌شوند.
+      updates.push({
+        row: sheetRow,
+        fa: proposal.fa,
+        en: proposal.en
+      });
+    }
+
+    function writeGroups(items, writeOneGroup) {
+      let group = [];
+
+      const flush = () => {
+        if (!group.length) return;
+        writeOneGroup(group);
+        group = [];
+      };
+
+      for (const item of items) {
+        if (group.length && item.row !== group[group.length - 1].row + 1) {
+          flush();
+        }
+        group.push(item);
+      }
+      flush();
+    }
+
+    // نوشتن نام فارسی و انگلیسی فقط در ستون‌های I و L
+    writeGroups(updates, group => {
+      newFlow.getRange(group[0].row, 9, group.length, 1)
+        .setValues(group.map(item => [item.fa]));
+      newFlow.getRange(group[0].row, 12, group.length, 1)
+        .setValues(group.map(item => [item.en]));
+    });
+
+    // رنگ‌کردن فقط سلول N ردیف‌های واجد شرط و موجود در تب تغییر نام
+    const uniquePurpleRows = [...new Set(purpleRows)].sort((a, b) => a - b);
+    const colorRanges = [];
+    let start = null;
+    let end = null;
+
+    for (const row of uniquePurpleRows) {
+      if (start === null) {
+        start = end = row;
+      } else if (row === end + 1) {
+        end = row;
+      } else {
+        colorRanges.push(start === end ? `N${start}` : `N${start}:N${end}`);
+        start = end = row;
+      }
+    }
+
+    if (start !== null) {
+      colorRanges.push(start === end ? `N${start}` : `N${start}:N${end}`);
+    }
+
+    if (colorRanges.length) {
+      newFlow.getRangeList(colorRanges).setBackground(PURPLE);
+    }
+
+    const message =
+      `${updates.length} ردیف نام‌گذاری شد؛ ${eligible} ردیف واجد شرط بود و ` +
+      `${uniquePurpleRows.length} سلول N بنفش شد. ` +
+      `${missingSuggestion} پیشنهاد کامل نداشت و ${conflictingIds} شناسه متناقض بود.`;
+
+    newFlowSpreadsheet.toast(message, "به‌روزرسانی New Flow", 8);
+    Logger.log(message);
+  } finally {
+    lock.releaseLock();
+  }
+}

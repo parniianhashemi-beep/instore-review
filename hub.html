@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/contract-preview.css">
   <link rel="stylesheet" href="/modal.css">
   <link rel="stylesheet" href="/task-header.css">
+  <link rel="stylesheet" href="/longtail.css">
   <style>
     :root {
       color-scheme: light;
@@ -60,13 +61,36 @@
     @media (prefers-reduced-motion: reduce) { .task-card { transition: none; } }
   </style>
 </head>
-<body>
+<body class="longtail">
   <header class="hub-header" id="hub-header">
     <a class="hub-brand" id="hub-logo-home" href="/" aria-label="Longtail Workspace home">
       <img class="hub-logo" src="/snapp-pay-logo-header.png" alt="SnappPay">
       <h1 class="hub-title" id="hub-title">Longtail Workspace</h1>
     </a>
+    <button type="button" class="hub-guide" id="home-guide-open">راهنما</button>
   </header>
+  <dialog class="task-header-dialog" id="home-guide">
+    <h2>راهنمای Longtail Workspace</h2>
+    <ul>
+      <li>با نام کاربری و رمزی که ادمین کل برایتان ساخته وارد شوید. بخشی که به آن دسترسی ندارید در صفحهٔ اصلی دیده نمی‌شود.</li>
+      <li><b>Merchant Matching</b> صف فعال‌سازی فروشگاه حضوری است. فقط ردیف‌هایی می‌آیند که ستون N دقیقاً ONLINE SITE EXISTS - DUPLICATE NAME KEPT باشد، ستون P خالی باشد و ستون Z خالی باشد.</li>
+      <li>یک‌بار «بررسی خودکار و ثبت گزارش در شیت» را بزنید. برنامه سایت و اینماد را می‌خواند، نتیجه را آمادهٔ فعال‌سازی، نیاز به تغییر نام یا نیازمند بررسی دستی می‌گذارد و همان پنج تب گزارش را از نو می‌نویسد. تب‌های New Flow، online و social در این بررسی عوض نمی‌شوند.</li>
+      <li><b>Naming</b> نام فارسی و انگلیسی را با قواعد V6 می‌سازد یا تکراری‌ها را اصلاح می‌کند. اول پیش‌نمایش را ببینید؛ ثبت فقط بعد از تأیید شما در ستون‌های I و L انجام می‌شود. قرارداد Ready to Live دست نمی‌خورد.</li>
+      <li><b>Contract Review</b> فقط پیش‌نمایش قراردادهای در انتظار است. انتقال به شیت قرارداد در این نسخه انجام نمی‌شود.</li>
+      <li>اگر نسخهٔ تازه‌ای منتشر شده باشد، برنامه هنگام باز شدن خبر می‌دهد. داده‌ها هر بار از Google Sheet خوانده می‌شوند و نسخهٔ دیروز روی رایانه نمی‌ماند.</li>
+    </ul>
+    <form method="dialog"><button>بستن</button></form>
+  </dialog>
+  <section class="login-panel" id="login-panel" hidden>
+    <h2>ورود</h2>
+    <p>فقط نام کاربری‌هایی که ادمین کل ساخته می‌توانند وارد شوند.</p>
+    <form id="login-form">
+      <label>نام کاربری <input id="login-username" name="username" autocomplete="username" required maxlength="64"></label>
+      <label>رمز عبور <input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">ورود</button>
+      <p id="login-status" role="status"></p>
+    </form>
+  </section>
   <header class="task-header" id="contract-header" data-task-header="contract-review" data-task-guide="contract-guide" hidden>
     <h1 lang="en">Contract Review</h1>
   </header>
@@ -78,15 +102,17 @@
       <li>در Filters چند مقدار را انتخاب کنید. برای کنار گذاشتن مقدارها گزینهٔ «به‌جز» را بزنید. هر فیلتر فعال را می‌توانید جداگانه پاک کنید.</li>
       <li>تنظیم فیلتر را نام‌گذاری و ذخیره کنید. هر گروه تنظیمات جداگانه دارد و می‌توانید آن‌ها را دوباره اعمال، تغییر یا حذف کنید.</li>
       <li>در Preview ستون‌ها را مرتب کنید یا نمایش آن‌ها را تغییر دهید. علامت کنار عنوان ستون فیلتر همان ستون را باز می‌کند.</li>
-      <li>ردیف‌ها را انتخاب کنید و پیش‌نمایش انتقال را ببینید. بعد از دریافت دادهٔ تازه، انتخاب ردیف‌های تغییرکرده پاک می‌شود.</li>
-      <li>«به‌روزرسانی داده‌ها» آخرین ردیف‌ها را از شیت می‌خواند. Reports و Upload History پس از اجرای انتقال واقعی اطلاعات خواهند داشت.</li>
+      <li>ردیف‌ها را انتخاب کنید و پیش‌نمایش انتقال را ببینید. انتقال واقعی به شیت قرارداد در این نسخه بسته است و چیزی نوشته نمی‌شود.</li>
+      <li>در Dup Check فقط قراردادهای PENDING و INDIVIDUAL دیده می‌شوند. کد ارجاع دقیقاً شش‌رقمی در Promotery است و بقیه، حتی کد خالی، در Self Sign-Up. اقدام‌هایی مثل «کنسل شود» در فیلتر هستند.</li>
+      <li>در Pending ردیف‌های Online / In-Store و Online / In-Store / Social که هنوز بررسی نشده‌اند در فهرست‌اند. Social / In-Store فعلاً فقط جای خالی است. شمارهٔ ردیف مبدأ کنار شناسه می‌ماند تا نوبت‌های بعدی همان قرارداد گم نشود.</li>
+      <li>«به‌روزرسانی داده‌ها» آخرین ردیف‌ها را از شیت می‌خواند. بعد از دادهٔ تازه، انتخاب ردیف‌هایی که عوض شده‌اند پاک می‌شود.</li>
     </ul>
     <form method="dialog"><button>بستن</button></form>
   </dialog>
 
   <main class="home-main" id="home-workspace" hidden>
     <nav class="task-grid" aria-label="Task workspaces">
-      <a class="task-card" href="/merchant-matching" data-workspace="merchant-matching">
+      <a class="task-card" href="/merchant-matching" data-workspace="merchant-matching" data-access="merchantRead">
         <div class="task-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h12m0 0-3-3m3 3-3 3M20 17H8m0 0 3 3m-3-3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h3m10 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </div>
@@ -96,7 +122,16 @@
         </div>
       </a>
 
-      <a class="task-card" href="/contract-review" data-workspace="contract-review">
+      <a class="task-card" href="/naming.html" data-access="merchantRead">
+        <div class="task-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5h9l5 5v9H5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 5v5h5M8 14h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="task-copy">
+          <h2 class="task-title">Naming</h2>
+          <p class="task-description" lang="fa" dir="rtl">تولید و بررسی نام پذیرندگان</p>
+        </div>
+      </a>
+      <a class="task-card" href="/contract-review" data-workspace="contract-review" data-access="contractRead">
         <div class="task-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 4v4h4M8.5 12h5m-5 3.5h2.5m1.5 2 1.5 1.5 3.5-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
@@ -310,6 +345,37 @@
       const merchant = document.getElementById("merchant-workspace");
       const contractHeader = document.getElementById("contract-header");
       let merchantLoaded = false;
+      let signedIn = false;
+      const loginPanel = document.getElementById("login-panel");
+      document.getElementById("home-guide-open").addEventListener("click", () => document.getElementById("home-guide").showModal());
+      document.getElementById("login-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const status = document.getElementById("login-status");
+        status.textContent = "در حال ورود…";
+        try {
+          const response = await fetch("/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: document.getElementById("login-username").value,
+              password: document.getElementById("login-password").value,
+            }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.ok) throw new Error(data.error || "ورود انجام نشد.");
+          status.textContent = "";
+          await refreshSession();
+          renderWorkspace();
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      });
+
+      async function refreshSession() {
+        const response = await fetch("/auth/session", { cache: "no-store" });
+        signedIn = response.ok;
+        loginPanel.hidden = signedIn || routeFromPath() !== "home";
+      }
 
       function routeFromPath() {
         const parts = location.pathname.split("/").filter(Boolean);
@@ -320,9 +386,10 @@
 
       function renderWorkspace(route) {
         const current = route || routeFromPath();
-        const isMerchant = current === "merchant-matching";
-        const isContract = current === "contract-review";
-        home.hidden = isMerchant || isContract;
+        const isMerchant = signedIn && current === "merchant-matching";
+        const isContract = signedIn && current === "contract-review";
+        home.hidden = !signedIn || isMerchant || isContract;
+        loginPanel.hidden = signedIn;
         contract.hidden = !isContract;
         merchant.hidden = !isMerchant;
         document.getElementById("hub-header").hidden = isMerchant || isContract;
@@ -366,7 +433,7 @@
         if (event.data && event.data.type === "personal-work-hub:navigate-home") navigate("/");
       });
       window.addEventListener("popstate", () => renderWorkspace());
-      renderWorkspace();
+      refreshSession().then(() => renderWorkspace());
     })();
   </script>
 </body>

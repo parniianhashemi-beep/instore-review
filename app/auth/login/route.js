@@ -1,6 +1,7 @@
 import { createSessionCookie } from "../../../lib/session.js"
 import { userPolicy } from "../../../lib/user-access.js"
 import { sameSiteWrite } from "../../../lib/access.js"
+import { mockLogin } from "../../../lib/mock-users.js"
 
 export const dynamic = "force-dynamic"
 
@@ -8,19 +9,31 @@ export async function POST(request) {
   const crossSite = sameSiteWrite(request)
   if (crossSite) return crossSite
 
+  let body = {}
+  try {
+    const raw = await request.text()
+    if (raw.length > 12000) return Response.json({ ok: false, error: "درخواست ورود بیش از حد بزرگ است." }, { status: 413 })
+    body = raw ? JSON.parse(raw) : {}
+  } catch {
+    return Response.json({ ok: false, error: "اطلاعات ورود خوانده نشد." }, { status: 400 })
+  }
+  if (body.username) {
+    if (process.env.LONGTAIL_MOCK !== "1") {
+      return Response.json({ ok: false, error: "ورود با نام کاربری فقط پس از اتصال به شیت کاربران فعال است." }, { status: 503, headers: { "cache-control": "no-store" } })
+    }
+    const secure = new URL(request.url).protocol === "https:"
+    const username = String(body.username || "").trim().toLowerCase()
+    if (!mockLogin(username, body.password)) {
+      return Response.json({ ok: false, error: "نام کاربری یا رمز عبور درست نیست." }, { status: 401, headers: { "cache-control": "no-store" } })
+    }
+    return Response.json({ ok: true, email: username }, { headers: { "cache-control": "no-store", "set-cookie": createSessionCookie(username, { secure }) } })
+  }
+
   const clientId = String(process.env.GOOGLE_CLIENT_ID || "").trim()
   if (!clientId || String(process.env.APP_SESSION_SECRET || "").length < 32) {
     return Response.json({ ok: false, error: "ورود روی میزبان تنظیم نشده است." }, { status: 503, headers: { "cache-control": "no-store" } })
   }
-
-  let credential = ""
-  try {
-    const raw = await request.text()
-    if (raw.length > 12000) return Response.json({ ok: false, error: "درخواست ورود بیش از حد بزرگ است." }, { status: 413 })
-    credential = String(JSON.parse(raw).credential || "")
-  } catch {
-    return Response.json({ ok: false, error: "اطلاعات ورود خوانده نشد." }, { status: 400 })
-  }
+  const credential = String(body.credential || "")
   if (!credential || credential.length > 10000) {
     return Response.json({ ok: false, error: "ورود Google انجام نشد." }, { status: 401 })
   }

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Naming | Longtail Workspace</title>
+  <link rel="stylesheet" href="/longtail.css">
+  <link rel="stylesheet" href="/task-header.css">
+</head>
+<body class="longtail naming-page">
+<header>
+  <h1 lang="en">Naming</h1>
+  <div class="controls">
+    <a class="button" href="/">خانه</a>
+    <button type="button" id="naming-guide-open">راهنما</button>
+  </div>
+</header>
+<dialog id="naming-guide" class="task-header-dialog">
+  <h2>راهنمای نام‌گذاری</h2>
+  <ul>
+    <li>گروه «نام‌گذاری عادی» ردیف‌هایی است که شناسه دارند و ستون‌های N و P و Z خالی است.</li>
+    <li>گروه «نیاز به تغییر نام» فقط ردیف‌هایی است که ستون N برابر ONLINE SITE EXISTS - DUPLICATE NAME KEPT است، P و Z خالی است، و شناسه‌شان در تب گزارش «نیاز به تغییر نام» آمده است.</li>
+    <li>تولید نام، خانه‌های خالی I و L را پر می‌کند. اصلاح فارسی یا انگلیسی فقط نام تکراری همان زبان را عوض می‌کند. زبان دیگر دست نمی‌خورد.</li>
+    <li>تکراری بودن با سه منبع سنجیده می‌شود: _Venture_Cache_Auto، _Final_Names و ستون‌های V و W در New Flow. اگر نام فقط یک‌بار و برای همین شناسه باشد، تکراری نیست.</li>
+    <li>پیش‌نمایش چیزی نمی‌نویسد. پیشنهاد را می‌توانید ویرایش کنید. اگر پیشنهاد را پاک کنید، همان نام ثبت نمی‌شود. ردیف زرد یعنی باید دستی دیده شود.</li>
+    <li>اعتبارسنجی را قبل از ثبت بزنید. ثبت فقط بعد از تأیید شما، و فقط در ستون I برای فارسی و ستون L برای انگلیسی انجام می‌شود. فرمول‌های J و M و V و W و X و Y عوض نمی‌شوند.</li>
+    <li>در گروه تغییر نام، سلول N ردیف‌های مشمول بنفش می‌شود. قراردادهایی که P آن‌ها پر است، از جمله Ready to Live، در هیچ‌کدام از دو گروه تغییر نمی‌کنند.</li>
+    <li>اگر بین پیش‌نمایش و ثبت کسی شیت را عوض کرده باشد، ثبت انجام نمی‌شود و باید پیش‌نمایش تازه بگیرید. بعد از ثبت، رسید مقادیر قبلی و جدید را می‌توانید دانلود کنید.</li>
+  </ul>
+  <form method="dialog"><button>بستن</button></form>
+</dialog>
+<main>
+  <section class="toolbar">
+    <label>گروه ردیف‌ها<select id="flow"><option value="normal">نام‌گذاری عادی</option><option value="rename">نیاز به تغییر نام</option></select></label>
+    <label>عملیات<select id="mode"><option value="generate">تولید نام پیشنهادی</option><option value="fixFA">اصلاح تکراری‌های فارسی</option><option value="fixEN">اصلاح تکراری‌های انگلیسی</option><option value="fixBoth">اصلاح هر دو زبان</option><option value="verify">گزارش تکراری‌ها</option></select></label>
+    <button id="preview" class="primary" type="button">دریافت پیش‌نمایش</button>
+  </section>
+  <p role="status" id="status"></p>
+  <progress hidden></progress>
+  <section id="results" hidden>
+    <div class="naming-table table">
+      <table>
+        <thead><tr><th>ردیف و شناسه</th><th>زبان</th><th>نام اولیه</th><th>نام فعلی</th><th>مقدار قبلی مقصد</th><th>پیشنهاد قابل ویرایش</th><th>نتیجه بررسی</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty-note" id="empty-note" hidden>با این شرایط ردیفی برای نمایش نیست.</p>
+    <footer>
+      <button id="prev" type="button">قبلی</button>
+      <span id="page"></span>
+      <button id="next" type="button">بعدی</button>
+      <button id="validate" type="button">اعتبارسنجی</button>
+      <button id="save" class="primary" type="button">ثبت در شیت</button>
+      <a id="receipt" class="button" hidden download="naming-receipt.json">دریافت رسید ثبت</a>
+    </footer>
+  </section>
+  <dialog>
+    <h2>تأیید ثبت در New Flow</h2>
+    <p id="summary"></p>
+    <button id="cancel" type="button">انصراف</button>
+    <button class="primary" id="confirm" type="button">تأیید و ثبت</button>
+  </dialog>
+</main>
+<script src="/naming-client.js"></script>
+<script>document.getElementById("naming-guide-open").addEventListener("click", () => document.getElementById("naming-guide").showModal());</script>
+</body>
+</html>

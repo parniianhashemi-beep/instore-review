@@ -43,9 +43,8 @@
       const response = await fetch("/auth/session", { cache: "no-store" });
       const data = response.ok ? await response.json() : {};
       get("open").hidden = !data.owner;
-      for (const card of document.querySelectorAll("[data-workspace]")) {
-        const key = card.dataset.workspace === "merchant-matching" ? "merchantRead" : "contractRead";
-        card.hidden = Boolean(data.permissions && !data.permissions[key]);
+      for (const card of document.querySelectorAll("[data-access]")) {
+        card.hidden = Boolean(data.permissions && !data.permissions[card.dataset.access]);
       }
     } catch { get("open").hidden = true; }
   });

@@ -1,0 +1,123 @@
+@font-face { font-family: Vazirmatn; src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C; }
+@font-face { font-family: Vazirmatn; src: url("/fonts/Vazirmatn-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C; }
+@font-face { font-family: Vazirmatn; src: url("/fonts/Vazirmatn-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C; }
+@font-face { font-family: Vazirmatn; src: url("/fonts/Vazirmatn-Latin-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF; }
+@font-face { font-family: Vazirmatn; src: url("/fonts/Vazirmatn-Latin-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF; }
+@font-face { font-family: Vazirmatn; src: url("/fonts/Vazirmatn-Latin-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF; }
+
+body.longtail {
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+body.longtail button,
+body.longtail input,
+body.longtail select,
+body.longtail textarea,
+body.longtail a { font-family: inherit; }
+html { scroll-behavior: auto; }
+body.longtail, body.longtail .table-wrap, body.longtail .contract-table-wrap, body.longtail .naming-table, body.longtail dialog {
+  scrollbar-width: thin;
+  scrollbar-color: #9ec4e4 transparent;
+}
+body.longtail .table-wrap,
+body.longtail .contract-table-wrap,
+body.longtail .naming-table {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
+}
+body.longtail .table-wrap thead th,
+body.longtail .naming-table thead th,
+body.longtail .contract-table-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+body.longtail .task-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+body.longtail .login-panel {
+  width: min(440px, calc(100% - 32px));
+  margin: 64px auto;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #dce8f4;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(20, 61, 104, .08);
+}
+body.longtail .login-panel h2 { margin: 0 0 8px; font-size: 22px; }
+body.longtail .login-panel p { color: #61748b; line-height: 1.8; }
+body.longtail .login-panel form { display: grid; gap: 12px; }
+body.longtail .login-panel label { display: grid; gap: 6px; font-weight: 600; }
+body.longtail .login-panel input {
+  min-height: 42px;
+  border: 1px solid #d5e3f0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #fff;
+}
+body.longtail .login-panel button, body.longtail .users-primary {
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: #006fc7;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.longtail .hub-guide {
+  margin-inline-start: auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #dce8f4;
+  border-radius: 10px;
+  background: #fff;
+  color: #143d68;
+  cursor: pointer;
+}
+body.longtail .task-header-dialog { width: min(640px, calc(100% - 28px)); line-height: 1.85; }
+body.longtail .task-header-dialog ul { margin: 0; padding: 0 1.2rem 0 0; }
+body.longtail.naming-page { background: #f6f9fd; color: #172638; margin: 0; }
+body.longtail.naming-page header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px clamp(16px, 4vw, 72px);
+  background: #fff;
+  border-top: 4px solid #008efa;
+  border-bottom: 1px solid #dce8f4;
+}
+body.longtail.naming-page h1 { margin: 0; color: #143d68; letter-spacing: -.03em; }
+body.longtail.naming-page main { width: min(1180px, 100%); margin: 0 auto; padding: 20px clamp(16px, 4vw, 72px) 48px; }
+body.longtail.naming-page section, body.longtail.naming-page dialog {
+  background: #fff;
+  border: 1px solid #dce8f4;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+body.longtail.naming-page header .controls { align-items: center; }
+body.longtail.naming-page .toolbar, body.longtail.naming-page footer { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+body.longtail.naming-page label { display: grid; gap: 6px; font-weight: 600; }
+body.longtail.naming-page button, body.longtail.naming-page a.button, body.longtail.naming-page select, body.longtail.naming-page input {
+  min-height: 42px;
+  border: 1px solid #d5e3f0;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  padding: 8px 12px;
+}
+body.longtail.naming-page .primary { background: #006fc7; color: #fff; border-color: #006fc7; font-weight: 700; }
+body.longtail.naming-page button:disabled { opacity: .55; }
+body.longtail.naming-page table { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; }
+body.longtail.naming-page th, body.longtail.naming-page td { padding: 10px 12px; text-align: start; border-bottom: 1px solid #e8eff7; vertical-align: top; }
+body.longtail.naming-page th { background: #f3f8fd; color: #31577c; white-space: nowrap; }
+body.longtail.naming-page tr.manual { background: #fff6d8; }
+body.longtail.naming-page .naming-table { max-height: min(68vh, 720px); border: 1px solid #e3eef8; border-radius: 12px; background: #fff; }
+body.longtail.naming-page input[dir="ltr"] { direction: ltr; text-align: left; }
+body.longtail.naming-page #status { min-height: 1.6em; color: #3d5670; }
+body.longtail .empty-note { margin: 8px 0 0; color: #61748b; }
+@media (prefers-reduced-motion: reduce) {
+  body.longtail .task-card { transition: none; }
+}

@@ -1,0 +1,326 @@
+const NAMING_V6 = (() => {
+  const CFG = {
+    ID: '19dQcEMVJUEtD9PJD7l84l4JsZH2hxNoK9ejCWN3nH1M',
+    DRY_RUN: false,
+    CHUNK: 1000, MAX_WRITES: 2500, MAX_MS: 240000, LOG_LIMIT: 500
+  };
+  // Each line: exact/prefix subcategory | approved FA patterns | short EN patterns.
+  const raw = `پوشاک زنانه|پوشاک زنانه،لباس زنانه،البسه زنانه،پوشاک،لباس،البسه،فروشگاه پوشاک زنانه،گالری پوشاک زنانه،فروشگاه لباس زنانه،گالری پوشاک،فروشگاه پوشاک،گالری لباس زنانه|women,womenwear,womenclothes,womenstyle,womenstore,womenshop,fashion,wear,boutique
+پوشاک مردانه|پوشاک مردانه،لباس مردانه،البسه مردانه،پوشاک،لباس،البسه،فروشگاه پوشاک مردانه،گالری پوشاک مردانه،فروشگاه لباس مردانه،گالری پوشاک،فروشگاه پوشاک،گالری لباس مردانه|men,menwear,menclothes,menstyle,menstore,menshop,fashion,wear,boutique
+پوشاک بچگانه|پوشاک بچگانه،لباس بچگانه،البسه بچگانه،پوشاک کودک،لباس کودک،البسه کودک،پوشاک،لباس،البسه،فروشگاه پوشاک بچگانه،گالری پوشاک بچگانه،فروشگاه لباس بچگانه،گالری لباس کودک|kids,kidswear,kidsclothes,kidsfashion,kidsstore,kidsshop,baby,babywear,babyclothes,babyfashion,babystore,babyshop
+پوشاک جنرال (زنانه و مردانه)|پوشاک،لباس،البسه،فروشگاه پوشاک،گالری پوشاک،فروشگاه لباس،گالری لباس|fashion,wear,clothes,clothing,style,boutique,store,shop
+انواع کفش|کفش،فروشگاه کفش،گالری کفش،خانه کفش،کفش فروشی|shoes,shoe,kafsh,shoeshop,shoestore,shoesgallery
+کفش بچگانه|کفش کودک،کفش بچگانه،فروشگاه کفش کودک|kidsshoes,babyshoes,kids-shoes,baby-shoes,kids,baby
+کیف و کفش|کیف و کفش،کفش و کیف،گالری کیف و کفش،فروشگاه کیف و کفش،خانه کیف و کفش|bagshoes,bagsandshoes,shoebags,kifkafsh
+کیف، ساک و کوله|کیف،گالری کیف،فروشگاه کیف،کیف فروشی،خانه کیف،کیف و کوله|bag,bags,bagshop,bagstore,baggallery,kif
+ساعت|ساعت،گالری ساعت،فروشگاه ساعت،ساعت فروشی،خانه ساعت|watch,watches,watchshop,watchstore,watchgallery,saat
+عینک|عینک،گالری عینک،فروشگاه عینک،عینک فروشی،اپتیک،خانه عینک|optic,optical,glasses,eynak,opticstore
+عینک و ساعت|عینک و ساعت،گالری عینک و ساعت|watchglasses
+شال و روسری|شال و روسری،روسری و شال،گالری شال و روسری،فروشگاه شال و روسری،خانه شال و روسری|scarf,scarves,scarfshop,scarfstore,shal,shalroosari
+لباس زیر زنانه|لباس زیر زنانه،لباس زیر،فروشگاه لباس زیر|underwear,lingerie,womenunderwear
+لباس زیر مردانه|لباس زیر مردانه،لباس زیر،فروشگاه لباس زیر|underwear,menunderwear
+لباس زیر جنرال (زنانه و مردانه)|لباس زیر،فروشگاه لباس زیر|underwear,underwearshop
+لباس مجلسی و مزون|مزون،لباس مجلسی،پوشاک مجلسی،گالری لباس مجلسی،مزون لباس مجلسی،فروشگاه لباس مجلسی|mezon,dress,dresses,boutique
+مزون لباس عروس|مزون،مزون لباس عروس،لباس عروس|mezon,bridal
+کت و شلوار|کت و شلوار،فروشگاه کت و شلوار|suit,suits,mensuits
+لوازم آرایشی، محصولات پوست و مو|لوازم آرایشی،آرایشی،آرایشی و بهداشتی،لوازم آرایشی و بهداشتی،محصولات آرایشی،فروشگاه لوازم آرایشی،فروشگاه آرایشی،گالری آرایشی|cosmetics,beauty,arayeshi,beautyshop,beautystore,cosmeticshop,cosmeticstore
+عطر و ادکلن|عطر،عطر و ادکلن،ادکلن،گالری عطر،فروشگاه عطر،خانه عطر،فروشگاه عطر و ادکلن،عطر فروشی|perfume,perfumes,fragrance,atr,perfume-shop
+لوازم ناخن|لوازم ناخن،فروشگاه لوازم ناخن|nail,nails,nailshop
+بدلیجات|بدلیجات،زیورآلات،گالری بدلیجات،گالری زیورآلات،فروشگاه بدلیجات،فروشگاه زیورآلات،اکسسوری|jewelry,jewellery,zivaralat,badalijat,jewelryshop
+نقره|نقره،گالری نقره،زیورآلات نقره،فروشگاه نقره،نقره فروشی،گالری زیورآلات نقره|silver,noghreh,silvershop
+کلاه، جوراب، اکسسوری و تزئینات مو|اکسسوری،گالری اکسسوری،فروشگاه اکسسوری،کلاه،جوراب|accessory,accessories,accessoryshop,accessorystore,hat,socks
+لوازم التحریر|لوازم تحریر،نوشت افزار،فروشگاه لوازم تحریر،فروشگاه نوشت افزار|stationery,stationeryshop,tahrir,lavazemtahrir
+کتاب|کتاب،کتابفروشی،فروشگاه کتاب،خانه کتاب|book,books,bookshop,bookstore,ketab
+اسباب بازی و عروسک|اسباب بازی،فروشگاه اسباب بازی،خانه اسباب بازی،اسباب بازی و عروسک|toy,toys,toyshop,toystore,asbabbazi,kids,baby
+سیسمونی (کالسکه، کریر، بازی و سرگرمی کودک و ...)|سیسمونی،فروشگاه سیسمونی،لوازم کودک،لوازم نوزاد،خانه کودک|baby,kids,babyshop,kidsshop,babystore,kidsstore,sismooni
+لوازم فانتزی و کادویی|کادویی،لوازم کادویی،هدیه،لوازم فانتزی،گالری هدیه،فروشگاه کادویی|gift,gifts,giftshop,giftstore
+ظروف آشپزخانه (بلور، کریستال، چوبی و...)|ظروف آشپزخانه،لوازم آشپزخانه،ظروف،فروشگاه ظروف،گالری ظروف|kitchen,kitchenware,kitchenshop
+لوازم آشپزخانه پلاسکو|پلاسکو،پلاسکویی،لوازم پلاسکو،فروشگاه پلاسکو،لوازم آشپزخانه|plasco,kitchenware,houseware
+دکوراسیون منزل (ساعت دیواری، مجسمه، گل و گلدان و ...)|دکوراسیون،دکوراسیون منزل،دکور،گالری دکور،لوازم دکوری،گالری دکوراسیون|decor,homedecor,decorstore
+کالای خواب (تشک، روتختی، حوله و...)|کالای خواب،لوازم خواب،فروشگاه کالای خواب،خانه خواب|bedding,sleep,bedshop
+لوازم برقی کوچک (چای‌ساز، مخلوط‌کن، چرخ خیاطی و...)|لوازم برقی،فروشگاه لوازم برقی،لوازم برقی خانگی،لوازم خانگی برقی|appliance,appliances,homeappliances
+روشنایی و لوستر|روشنایی،لوستر،گالری لوستر،لوازم روشنایی،فروشگاه روشنایی|light,lighting,lightshop
+مبلمان و لوازم چوبی|مبلمان،مبل،گالری مبلمان،لوازم چوبی،کالای چوب،فروشگاه مبلمان|furniture,furnitureshop,wooden
+پرده فروشی|پرده،گالری پرده،پرده فروشی،فروشگاه پرده،خانه پرده|curtain,curtains,curtainshop
+تراول ماگ و فلاسک|ماگ،تراول ماگ،ماگ و فلاسک،فروشگاه ماگ،گالری ماگ|mug,mugs,mugshop
+لوازم جانبی موبایل|لوازم جانبی موبایل،جانبی موبایل،اکسسوری موبایل،لوازم موبایل،فروشگاه لوازم جانبی موبایل|mobileaccessory,mobile-accessory,janebi
+لوازم جانبی کامپیوتر|لوازم جانبی کامپیوتر،تجهیزات جانبی کامپیوتر،لوازم کامپیوتر،تجهیزات کامپیوتری|computeraccessory,techaccessory
+دستگاه مودم|مودم،تجهیزات شبکه،فروشگاه مودم|modem,network
+لوازم و قطعات یدکی خودرو|لوازم یدکی،قطعات یدکی،لوازم یدکی خودرو،قطعات خودرو،فروشگاه لوازم یدکی|yadaki,autopart,autoparts,carparts
+لاستیک، باتری و لوازم مصرفی خودرو|لوازم خودرو،لوازم مصرفی خودرو،فروشگاه لوازم خودرو،لاستیک،باتری|auto,carcare,autosupply
+ابزار برقی و دستی (آچار، پیچ‌گوشتی، دریل و...)|ابزار،ابزارآلات،ابزار فروشی،فروشگاه ابزار،فروشگاه ابزارآلات|tools,toolshop,toolstore,abzar
+ابزار فروشی جنرال|ابزار،ابزارآلات،ابزار فروشی،خانه ابزار،فروشگاه ابزار|tools,toolshop,abzar
+دوچرخه و لوازم جانبی|دوچرخه،فروشگاه دوچرخه،دوچرخه فروشی،خانه دوچرخه|bike,bicycle,bikeshop
+پوشاک، کفش و تجهیزات ورزشی|لوازم ورزشی،تجهیزات ورزشی،کالای ورزشی،فروشگاه ورزشی،فروشگاه لوازم ورزشی،پوشاک ورزشی،کفش ورزشی|sport,sports,sportshop,sportstore
+لوازم کمپینگ، کوهنوردی و وسایل سفر (چادر، کیسه‌خواب و...)|لوازم کمپینگ،تجهیزات کمپینگ،لوازم سفر،تجهیزات سفر،لوازم کوهنوردی|camp,camping,outdoor,outdoors
+پت شاپ|پت شاپ،فروشگاه حیوانات خانگی،لوازم حیوانات خانگی،فروشگاه لوازم حیوانات خانگی|pet,pets,petshop,petstore
+قهوه و محصولات مرتبط|قهوه،فروشگاه قهوه،خانه قهوه،قهوه فروشی،محصولات قهوه|coffee,coffeestore,coffeeshop
+مغزها و آجیل‌ها|آجیل،آجیل فروشی،آجیل و خشکبار،خشکبار،فروشگاه آجیل|nuts,nutshop,ajil
+پارچه|پارچه،پارچه فروشی،گالری پارچه،خانه پارچه،فروشگاه پارچه|fabric,fabrics,textile,parche
+صنایع دستی|صنایع دستی،گالری صنایع دستی،فروشگاه صنایع دستی،هنرهای دستی|handicraft,handicrafts,handmade
+خرازی و لوازم خیاطی|خرازی،لوازم خیاطی،فروشگاه خرازی،خرازی و لوازم خیاطی|kharazi,sewing,sewingsupply
+تجهیزات پزشکی خانگی (فشارسنج، دماسنج و...)|تجهیزات پزشکی،لوازم پزشکی،کالای پزشکی،فروشگاه تجهیزات پزشکی|medical,medicalequipment,medicalsupply
+لوازم بهداشتی ساختمان (شیرآلات، سرویس بهداشتی و ...)|لوازم بهداشتی ساختمان،تجهیزات بهداشتی ساختمان|sanitaryware,sanitary
+تجهیزات رنگ و نقاشی ساختمان|رنگ ساختمان،لوازم رنگ،فروشگاه رنگ|paint,paintshop,paintsupply
+دزدگیر و لوازم صوتی خودرو|لوازم صوتی خودرو،تجهیزات صوتی خودرو|caraccessory,caraudio,caralarm
+تجهیزات چاپ و پرینتر|ماشین های اداری،تجهیزات چاپ،لوازم پرینتر|printer,printing,printersupply
+فرش و قالی|فرش،گالری فرش،فروشگاه فرش،خانه فرش|carpet,carpets,carpetshop,farsh
+الکتریکی جنرال|کالای برق،لوازم الکتریکی،لوازم برق،الکتریکی|electric,electrical,electricsupply
+گجت‌های دیجیتال|گجت،گجت دیجیتال،لوازم دیجیتال|gadget,gadgets,digital
+سیستم‌های سرمایش و گرمایش (کولر، بخاری، پکیج و...)|تجهیزات سرمایشی و گرمایشی،لوازم سرمایش و گرمایش|hvac,heatingcooling
+پوشاک، کفش، تجهیزات ورزشی، کوهنوردی و کمپینگ (جنرال)|لوازم ورزشی،تجهیزات ورزشی،کالای ورزشی|sport,sports,sportshop,sportstore
+کلینیک زیبایی|کلینیک زیبایی،مرکز زیبایی،کلینیک|beautyclinic,aestheticclinic,beautycenter
+کلینیک دندان‌پزشکی|دندانپزشکی،مطب دندانپزشکی،کلینیک دندانپزشکی،مرکز دندانپزشکی،درمانگاه دندانپزشکی|dental,dentistry,dentalclinic,dentalcenter
+آرایشگاه|سالن زیبایی،آرایشگاه،سالن،مرکز زیبایی،بیوتی سالن،بیوتی|salon,beautysalon,beauty
+لوازم غیر برقی خانه|لوازم خانه،فروشگاه لوازم خانه|houseware
+آرایشی و بهداشتی|لوازم آرایشی،محصولات آرایشی،آرایشی و بهداشتی،فروشگاه آرایشی|cosmetics,beauty,arayeshi
+لوازم یدکی و مصرفی خودرو|لوازم خودرو،فروشگاه لوازم خودرو|auto,autosupply
+کودک و نوزاد|لوازم کودک،فروشگاه لوازم کودک|kids,baby,kidsshop,babyshop,kidsstore,babystore`;
+  const s = x => String(x ?? '');
+  const empty = x => s(x).trim() === '';
+  // EXACT V and W formulas; do not strip punctuation/digits in FA.
+  const faKey = x => s(x).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\t\n\f\r \u200C\u064B-\u0652\u0670\u0640]+/g,'').toLowerCase();
+  const enKey = x => s(x).toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const tidy = x => s(x).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\s\u200C]+/g,' ').trim();
+  const catKey = x => faKey(x).replace(/[،,().…]/g,'');
+  const idKey = x => s(x).toLowerCase();
+  const validFA = x => /[آ-ی]/.test(x) && !/^[=+\-@]/.test(x) && !/[*?~]/.test(x) && !/^(فروشگاه|گالری|بوتیک|مغازه|آنلاین شاپ|خانه|استور|شاپ|مرکز|کلینیک|مطب|درمانگاه|دکتر)$/.test(x);
+  const validEN = x => /^[a-z][a-z0-9]*(?:-[a-z0-9]+){0,2}$/.test(x);
+  const dict = new Map(raw.split('\n').map(line=>{const [k,f,e]=line.split('|');return [catKey(k),{fa:f.split('،'),en:e.split(',')}];}));
+  const dentalKey=catKey('کلینیک دندان‌پزشکی'), beautyKey=catKey('کلینیک زیبایی'), salonKey=catKey('آرایشگاه');
+  const serviceKeys=new Set([dentalKey,beautyKey,salonKey]);
+  const retailCats=new Set(['مد و پوشاک','کیف و کفش','آرایشی و بهداشتی','ساعت و عینک','لوازم غیر برقی خانه','لوازم برقی خانه','لوازم دکوراتیو خانه','تجهیزات و لوازم جانبی دیجیتال','ابزار و تجهیزات','لوازم یدکی و مصرفی خودرو','پوشاک ورزشی','کودک و نوزاد','کتاب و لوازم التحریر و اسباب بازی','اکسسوری و بدلیجات','وسایل برقی شخصی','نقره','کالاهای تند مصرف','صنایع دستی و آثار هنری'].map(catKey));
+  const fallback=new Map(Object.entries({
+    'مد و پوشاک':'پوشاک جنرال (زنانه و مردانه)','پوشاک ورزشی':'پوشاک، کفش و تجهیزات ورزشی',
+    'پت شاپ':'پت شاپ','نقره':'نقره','صنایع دستی و آثار هنری':'صنایع دستی',
+    'لوازم غیر برقی خانه':'لوازم غیر برقی خانه','آرایشی و بهداشتی':'آرایشی و بهداشتی',
+    'لوازم یدکی و مصرفی خودرو':'لوازم یدکی و مصرفی خودرو','کودک و نوزاد':'کودک و نوزاد',
+    'کلینیک دندان‌پزشکی':'کلینیک دندان‌پزشکی','کلینیک زیبایی':'کلینیک زیبایی','آرایشگاه':'آرایشگاه'
+  }).map(([a,b])=>[catKey(a),catKey(b)]));
+  const aliases=new Map(Object.entries({'لوازم تحریر':'لوازم التحریر','پوشاک جنرال':'پوشاک جنرال (زنانه و مردانه)','لوازم بهداشتی ساختمان':'لوازم بهداشتی ساختمان (شیرآلات، سرویس بهداشتی و ...)','سیستم‌های سرمایش و گرمایش':'سیستم‌های سرمایش و گرمایش (کولر، بخاری، پکیج و...)','ورزشی و کمپینگ جنرال':'پوشاک، کفش، تجهیزات ورزشی، کوهنوردی و کمپینگ (جنرال)','دندانپزشکی':'کلینیک دندان‌پزشکی'}).map(([a,b])=>[catKey(a),catKey(b)]));
+  const hasWord=(text,word)=>(' '+tidy(text)+' ').includes(' '+tidy(word)+' ');
+  const evidenceRules=[['لباس زیر','لباس زیر جنرال (زنانه و مردانه)'],['پوشاک بچگانه','پوشاک بچگانه'],['لباس کودک','پوشاک بچگانه'],['کفش بچگانه','کفش بچگانه'],['عینک','عینک'],['کفش','انواع کفش'],['پوشاک','پوشاک جنرال (زنانه و مردانه)'],['لباس','پوشاک جنرال (زنانه و مردانه)'],['ساعت','ساعت'],['عطر','عطر و ادکلن'],['ادکلن','عطر و ادکلن'],['آرایشی','لوازم آرایشی، محصولات پوست و مو'],['کتاب','کتاب'],['پارچه','پارچه'],['خرازی','خرازی و لوازم خیاطی'],['قهوه','قهوه و محصولات مرتبط'],['آجیل','مغزها و آجیل‌ها'],['پرده','پرده فروشی'],['مبلمان','مبلمان و لوازم چوبی'],['نقره','نقره'],['بدلیجات','بدلیجات'],['سیسمونی','سیسمونی (کالسکه، کریر، بازی و سرگرمی کودک و ...)'],['پلاسکو','لوازم آشپزخانه پلاسکو'],['اکسسوری','کلاه، جوراب، اکسسوری و تزئینات مو'],['کلاه','کلاه، جوراب، اکسسوری و تزئینات مو'],['جوراب','کلاه، جوراب، اکسسوری و تزئینات مو']];
+  function scope(r){
+    const c=catKey(r.cat), sub=catKey(r.sub);
+    if(serviceKeys.has(c))return c;
+    if(sub)return aliases.get(sub)||sub;
+    if(c===catKey('خدمات')||c===catKey('تفریح و سرگرمی'))return '';
+    const hits=evidenceRules.filter(([w])=>hasWord(r.brandFA,w));
+    if(hits.length){const longest=Math.max(...hits.map(([w])=>w.length));const keys=[...new Set(hits.filter(([w])=>w.length===longest).map(([,k])=>catKey(k)))];if(keys.length===1)return keys[0];}
+    return fallback.get(c)||'';
+  }
+  const conditional=new Map(Object.entries({
+    'کلاه':['کلاه','hat'],'جوراب':['جوراب','socks'],'لاستیک':['لاستیک','tire','tyre'],'باتری':['باتری','battery'],
+    'پوشاک ورزشی':['پوشاک','لباس','sportswear'],'کفش ورزشی':['کفش','shoes'],'لوازم کوهنوردی':['کوهنوردی','hiking'],
+    'تراول ماگ':['تراول ماگ','travelmug'],'ماگ و فلاسک':['فلاسک','flask'],'لوستر':['لوستر','chandelier'],
+    'hat':['کلاه','hat'],'socks':['جوراب','socks'],'coffeeshop':['فروشگاه قهوه','coffeeshop'],'caraudio':['صوتی','audio'],'caralarm':['دزدگیر','alarm'],
+    'کلینیک زیبایی':['کلینیک','clinic'],'کلینیک':['کلینیک','clinic'],'مطب دندانپزشکی':['مطب'],'کلینیک دندانپزشکی':['کلینیک','clinic'],'درمانگاه دندانپزشکی':['درمانگاه'],'مرکز دندانپزشکی':['مرکز'],
+    'beautyclinic':['کلینیک','clinic'],'aestheticclinic':['کلینیک','clinic'],'dentalclinic':['کلینیک','clinic'],'dentalcenter':['مرکز','center']
+  }));
+  function evidence(r,d){const a=conditional.get(d);return !a||a.some(w=>hasWord(r.brandFA,w)||('-'+enBrand(r.brandEN)+'-').includes('-'+w+'-'));}
+  const genericFA=['فروشگاه','گالری','استور','شاپ'];
+  const genericEN=['shop','store','gallery'];
+  const bannedEN=/^(?:womenswear|menswear|formalwear|eveningwear|footwear|kidsfootwear|eyewear|watcheyewear|opticwatch|nailsupply|silverjewelry)$/;
+  const bannedFA=x=>/تز[یئ]ینات\s*مو|تزیینات\s*مو|لوازم\s*جانبی\s*پوشاک|پوشاک\s*زیر/.test(x);
+  const forbiddenAccessoryEN=x=>/(^|-)hair(?:-?accessor(?:y|ies))?(-|$)|clothing-?accessor/.test(x);
+  const stop=new Set(['و','فروشگاه','گالری','خانه','فروشی','لوازم','تجهیزات','محصولات','کالای','استور','شاپ']);
+  const terms=x=>tidy(x).split(' ').filter(t=>t&&!stop.has(t));
+  const group=t=>({لباس:'پوشاک',البسه:'پوشاک',بچگانه:'کودک',نوشت:'تحریر',افزار:'تحریر',اپتیک:'عینک',مبل:'مبلمان',ابزارآلات:'ابزار',دکور:'دکوراسیون',دکوری:'دکوراسیون',پلاسکویی:'پلاسکو'}[t]||t);
+  const overlap=(a,b)=>terms(a).some(t=>terms(b).map(group).includes(group(t)));
+  // Strip only explicit category descriptors at a brand boundary, never arbitrary words.
+  function stripFA(brand, descriptors){
+    const ds=[...new Set(descriptors.map(tidy))].filter(Boolean).sort((a,b)=>b.length-a.length);
+    let b=brand;
+    for(let i=0;i<3;i++){let next=b;for(const d of ds){if(b.startsWith(d+' ')){next=b.slice(d.length+1);break;}if(b.endsWith(' '+d)){next=b.slice(0,-d.length-1);break;}}if(next===b||!validFA(next))break;b=next;}
+    return b;
+  }
+  function faCandidates(r,model){
+    const k=scope(r),entry=dict.get(k),medical=serviceKeys.has(k),brand=tidy(r.brandFA).replace(/دندان\s+پزشکی/g,'دندانپزشکی');
+    const retail=!medical&&(retailCats.has(catKey(r.cat))||!!entry)&&!k.includes('پزشکی');
+    if(!validFA(brand)||(!entry&&!retail))return [];
+    const ds=(entry?.fa||[]).filter(d=>!bannedFA(d)&&evidence(r,d));
+    const dental=k===dentalKey;
+    const strip=ds.concat(medical?[]:genericFA);
+    if(dental)strip.push('مطب دندانپزشکی دکتر','کلینیک دندانپزشکی دکتر','درمانگاه دندانپزشکی','مطب دندانپزشکی','کلینیک دندانپزشکی','دندانپزشکی');
+    let core=stripFA(brand,strip);
+    // Keep Dr. when present; optional omission only in the specifically approved dental pattern.
+    const coreDr=dental&&hasWord(brand,'دکتر')&&!hasWord(core,'دکتر')?'دکتر '+core:core;
+    const values=[],seen=new Set();
+    const add=v=>{v=tidy(v);const key=faKey(v);if(!validFA(v)||bannedFA(v)||(dental&&!key.includes('دندانپزشکی'))||seen.has(key))return;seen.add(key);values.push(v);};
+    for(const d of ds){
+      if(dental&&d==='مطب دندانپزشکی'&&hasWord(brand,'دکتر'))add(d+' '+core.replace(/^دکتر /,''));
+      if(!overlap(d,core))add(d+' '+coreDr);
+      if(overlap(d,brand)){
+        const prefix=genericFA.find(g=>d.startsWith(g+' '));
+        if(prefix&&!genericFA.some(g=>hasWord(brand,g)))add(prefix+' '+brand);
+      }
+    }
+    if(retail){
+      for(const g of genericFA){if(!genericFA.some(x=>hasWord(brand,x))&&!bannedFA(brand))add(g+' '+brand);add(g+' '+core);if(g==='استور'||g==='شاپ')add(core+' '+g);}
+    }
+    if(overlap(ds.join(' '),brand)||(model.get(k+'|FA|')||0)>=2&&!medical)add(brand);
+    return values;
+  }
+  function enBrand(x){return s(x).trim().toLowerCase().replace(/[\s_.]+/g,'-');}
+  function enCandidates(r,model){
+    const b=enBrand(r.brandEN),k=scope(r),entry=dict.get(k),medical=serviceKeys.has(k),dental=k===dentalKey;
+    const retail=!medical&&(retailCats.has(catKey(r.cat))||!!entry)&&!k.includes('پزشکی');
+    if(!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(b)||(!entry&&!retail)||forbiddenAccessoryEN(b))return [];
+    const ds=(entry?.en||[]).filter(d=>!bannedEN.test(d)&&evidence(r,d)).map((d,i)=>({d,i,n:model.get(k+'|EN|'+d)||0})).sort((a,b)=>b.n-a.n||a.i-b.i).map(x=>x.d);
+    // When the source includes a separated category descriptor, it may be replaced by an approved synonym.
+    // Never strip from a concatenated brand or delete an arbitrary token to meet the dash limit.
+    const strip=[...new Set(ds.concat(retail?genericEN:[],medical?['clinic','dental','dentistry','salon','beauty-salon','dental-clinic']:[],['women','womenwear','womenswear','men','menwear','menswear','kids','baby','fashion','wear'].filter(d=>k.startsWith('پوشاک'))))].sort((a,b)=>b.length-a.length);
+    let core=b;
+    for(let i=0;i<3;i++){let next=core;for(const d of strip){if(core.startsWith(d+'-')){next=core.slice(d.length+1);break;}if(core.endsWith('-'+d)){next=core.slice(0,-d.length-1);break;}}if(next===core||!/[a-z]/.test(next))break;core=next;}
+    const values=[],seen=new Set();
+    const add=v=>{const key=enKey(v);if(!validEN(v)||v.split('-').some(x=>bannedEN.test(x))||forbiddenAccessoryEN(v)||(dental&&!/(?:^|-)(?:dental(?:clinic|center)?|dentistry)(?:-|$)/.test(v))||seen.has(key))return;seen.add(key);values.push(v);};
+    for(const d of ds){if(!('-'+core+'-').includes('-'+d+'-'))add(core+'-'+d);else add(core);}
+    if(retail)for(const d of genericEN){for(const base of [...new Set([core,b])]){if(!('-'+base+'-').includes('-'+d+'-')){add(base+'-'+d);add(d+'-'+base);}}}
+    if(!medical||ds.some(d=>('-'+b+'-').includes('-'+d+'-')))add(b);
+    return values;
+  }
+  // Map key -> {count, first owner}; same owner is allowed only if exactly one occurrence.
+  function bankAdd(m,k,id){if(!k)return;const x=m.get(k);if(x)x.n++;else m.set(k,{n:1,id:idKey(id)});}
+  function blocked(m,k,id){const x=m.get(k);return !!x&&(x.n>1||x.id!==idKey(id));}
+  function adjust(m,k,d){if(!k)return;const n=(m.get(k)||0)+d;if(n>0)m.set(k,n);else m.delete(k);}
+  const langs=[{l:'FA',key:faKey,k:'fk',name:'fa',out:'i',formula:'fi',col:'I',cand:faCandidates},{l:'EN',key:enKey,k:'ek',name:'en',out:'l',formula:'fl',col:'L',cand:enCandidates}];
+  function reason(b,l,k,id,own=0){if(!k)return '';if(blocked(b.venture[l],k,id))return 'Venture';if(blocked(b.final[l],k,id))return 'Final';if((b.flow[l].get(k)||0)>own)return 'New Flow';return '';}
+  function eligible(r){return !empty(r.id)&&empty(r.n)&&empty(r.p)&&empty(r.z);}
+  function errorValue(x){return /^(#REF!|#N\/A|#VALUE!|#ERROR!|#DIV\/0!|#NAME\?|#NUM!|#NULL!)$/.test(s(x));}
+  function checkTime(t){if(Date.now()-t>CFG.MAX_MS)throw Error('TIME GUARD: stopped before next operation. No automatic retry.');}
+  function getContext(t){
+    if(typeof Sheets==='undefined')throw Error('Enable Google Sheets API under Services in Apps Script.');
+    const ss=SpreadsheetApp.openById(CFG.ID), flow=ss.getSheetByName('New Flow'), venture=ss.getSheetByName('_Venture_Cache_Auto'), final=ss.getSheetByName('_Final_Names');
+    if(!flow||!venture||!final)throw Error('Required sheet missing. No write.');
+    const h=flow.getRange(1,1,1,26).getDisplayValues()[0];
+    for(const [i,name] of [[0,'Request ID'],[1,'Brand Name (fa)'],[2,'Brand Name (en)'],[3,'Category'],[4,'Sub Category']])if(h[i].trim()!==name)throw Error('Unexpected header at '+(i+1)+'. No write.');
+    return {flow,venture,final,t,last:flow.getLastRow()};
+  }
+  function external(sheet,type,t){
+    const maps={FA:new Map(),EN:new Map()}, last=sheet.getLastRow();
+    for(let start=2;start<=last;start+=CFG.CHUNK){
+      checkTime(t); const n=Math.min(CFG.CHUNK,last-start+1);
+      // Venture A/B/F; Final A/B/C. Never read contact columns.
+      const a=sheet.getRange(start,1,n,type==='venture'?2:3).getValues();
+      const ids=type==='venture'?sheet.getRange(start,6,n,1).getValues():null;
+      for(let j=0;j<n;j++){
+        const [x,y,z]=a[j],id=ids?ids[j][0]:x,fa=ids?y:z,en=ids?x:y;
+        if([fa,en,id].some(errorValue))throw Error('Formula error in '+sheet.getName()+' row '+(start+j)+'. No write.');
+        bankAdd(maps.FA,s(fa).toLowerCase(),id);bankAdd(maps.EN,s(en).toLowerCase(),id);
+      }
+    }
+    return maps;
+  }
+  function readBlock(ctx,start,n){
+    const a=ctx.flow.getRange(start,1,n,5).getValues(), j=ctx.flow.getRange(start,9,n,6).getValues(), p=ctx.flow.getRange(start,16,n,1).getValues(), v=ctx.flow.getRange(start,22,n,5).getValues();
+    const fi=ctx.flow.getRange(start,9,n,1).getFormulas(), fl=ctx.flow.getRange(start,12,n,1).getFormulas();
+    return a.map((x,q)=>({row:start+q,id:x[0],brandFA:s(x[1]),brandEN:s(x[2]),cat:s(x[3]),sub:s(x[4]),i:s(j[q][0]),fa:s(j[q][1]),l:s(j[q][3]),en:s(j[q][4]),n:s(j[q][5]),p:s(p[q][0]),fk:s(v[q][0]).toLowerCase(),ek:s(v[q][1]).toLowerCase(),x:s(v[q][2]),y:s(v[q][3]),z:s(v[q][4]),fi:!!fi[q][0],fl:!!fl[q][0]}));
+  }
+  function snapshot(ctx){
+    const rows=[],flow={FA:new Map(),EN:new Map()};
+    for(let start=2;start<=ctx.last;start+=CFG.CHUNK){
+      checkTime(ctx.t);const block=readBlock(ctx,start,Math.min(CFG.CHUNK,ctx.last-start+1));
+      for(const r of block){
+        if([r.fk,r.ek,r.fa,r.en,r.x,r.y].some(errorValue))throw Error('Formula error in New Flow row '+r.row+'. No write.');
+        // Match against actual V/W across ALL rows, including ineligible rows.
+        adjust(flow.FA,r.fk,1);adjust(flow.EN,r.ek,1);
+        if(eligible(r)||r.p.trim()==='Ready to Live')rows.push(r);
+      }
+    }
+    return {rows,flow};
+  }
+  function learn(rows,b){
+    const counts=new Map();let approved=0;
+    const inc=k=>counts.set(k,(counts.get(k)||0)+1);
+    for(const r of rows){
+      if(r.p.trim()!=='Ready to Live'||!r.fk||!r.ek||r.x||r.y||reason(b,'FA',r.fk,r.id,1)||reason(b,'EN',r.ek,r.id,1))continue;
+      if(faKey(r.fa)!==r.fk||enKey(r.en)!==r.ek)continue;
+      const k=scope(r), e=dict.get(k);if(!e)continue;approved++;
+      const brand=tidy(r.brandFA), en=enBrand(r.brandEN), fa=tidy(r.fa);
+      if(validFA(brand)&&fa===brand)inc(k+'|FA|');
+      if(validEN(en)&&validEN(r.en)&&r.en.startsWith(en+'-')){const d=r.en.slice(en.length+1);if(e.en.includes(d))inc(k+'|EN|'+d);}
+    }
+    return {counts,approved};
+  }
+  function plan(rows,b,mode){
+    const {counts,approved}=learn(rows,b),changes=[],manual=[],stats={eligibleRows:0,initialRedPersian:0,initialRedEnglish:0,approvedSamples:approved};
+    const active=mode==='fixFA'?[langs[0]]:mode==='fixEN'?[langs[1]]:langs;
+    const initial=new Map();
+    for(const r of rows)if(eligible(r)){
+      stats.eligibleRows++;
+      const flags={};
+      for(const l of langs){const c=reason(b,l.l,r[l.k],r.id,1);flags[l.l]=c;if(c)stats[l.l==='FA'?'initialRedPersian':'initialRedEnglish']++;}
+      initial.set(r.row,flags);
+    }
+    for(const r of rows){
+      if(!eligible(r))continue;
+      for(const l of active){
+        const old=r[l.k], cause=reason(b,l.l,old,r.id,1), original=initial.get(r.row)[l.l], sheetFlag=l.l==='FA'?r.x:r.y;
+        if(mode==='generate'&&!empty(r[l.out]))continue;
+        if(mode!=='generate'&&!original&&!sheetFlag)continue;
+        if(r[l.formula]){manual.push({row:r.row,lang:l.l,reason:'OUTPUT_HAS_FORMULA'});continue;}
+        if(l.key(r[l.name])!==old || (!!sheetFlag!==!!original) || (sheetFlag&&sheetFlag!=='تکراری: '+original)){
+          manual.push({row:r.row,lang:l.l,reason:'KEY_OR_FORMULA_MISMATCH'});continue;
+        }
+        if(mode!=='generate'&&!cause)continue; // Another row's fix already resolved this collision.
+        // Remove only this row's current name, not other rows or external records.
+        adjust(b.flow[l.l],old,-1);
+        const opts=l.cand(r,counts), chosen=opts.find(v=>{
+          const k=l.key(v);return k&&(!cause||k!==old)&&!reason(b,l.l,k,r.id,0);
+        });
+        if(!chosen){adjust(b.flow[l.l],old,1);manual.push({row:r.row,lang:l.l,reason:opts.length?'NO_UNIQUE_VALID_NAME':'UNKNOWN_CATEGORY_OR_BRAND'});continue;}
+        adjust(b.flow[l.l],l.key(chosen),1);
+        if(chosen!==r[l.out])changes.push({row:r.row,col:l.col,value:chosen,lang:l.l,old:r[l.out]});
+      }
+    }
+    stats.projectedRedPersian=0;stats.projectedRedEnglish=0;
+    const byChange=new Map(changes.map(c=>[c.row+'|'+c.lang,c.value]));
+    for(const r of rows)if(eligible(r))for(const l of langs){const v=byChange.get(r.row+'|'+l.l);const key=v===undefined?r[l.k]:l.key(v);if(reason(b,l.l,key,r.id,1))stats[l.l==='FA'?'projectedRedPersian':'projectedRedEnglish']++;}
+    return {changes,manual,stats};
+  }
+  function run(mode,preview=false){
+    const dryRun=preview||CFG.DRY_RUN;
+    const t=Date.now(),lock=LockService.getScriptLock();if(!lock.tryLock(1000))throw Error('Another naming run is active.');
+    let writeStarted=false;
+    try{
+      const ctx=getContext(t);console.log('V6 '+mode+' | '+(dryRun?'PREVIEW':'WRITE'));
+      const b={venture:external(ctx.venture,'venture',t),final:external(ctx.final,'final',t)};
+      const snap=snapshot(ctx);b.flow=snap.flow;
+      if(mode==='verify'){
+        const remaining=[];let fa=0,en=0;
+        for(const r of snap.rows)if(eligible(r)){
+          const f=reason(b,'FA',r.fk,r.id,1),e=reason(b,'EN',r.ek,r.id,1);
+          if(f||r.x)fa++;if(e||r.y)en++;if(f||e||r.x||r.y)remaining.push({row:r.row,FA:f||r.x,EN:e||r.y});
+        }
+        const result={remainingPersian:fa,remainingEnglish:en,remainingRows:remaining.length};console.log(JSON.stringify(result));console.log('REVIEW '+JSON.stringify(remaining.slice(0,CFG.LOG_LIMIT)));return result;
+      }
+      const p=plan(snap.rows,b,mode), summary={...p.stats,plannedCells:p.changes.length,plannedPersian:p.changes.filter(x=>x.col==='I').length,plannedEnglish:p.changes.filter(x=>x.col==='L').length,manualReviewRows:new Set(p.manual.map(x=>x.row)).size,dryRun:dryRun};
+      console.log('SUMMARY '+JSON.stringify(summary));console.log('MANUAL REVIEW '+JSON.stringify(p.manual.slice(0,CFG.LOG_LIMIT)));
+      if(dryRun){console.log('PREVIEW '+JSON.stringify(p.changes.slice(0,30)));return summary;}
+      if(!p.changes.length)return summary;
+      if(p.changes.length>CFG.MAX_WRITES)throw Error('Write limit exceeded. No write.');
+      // Re-read target rows in blocks; protect against edits since planning.
+      // External caches and other rows can still change concurrently; run in quiet period.
+      const byRow=new Map(snap.rows.map(r=>[r.row,r]));
+      const affected=new Set(p.changes.map(c=>c.row));
+      const starts=[...new Set(p.changes.map(c=>2+Math.floor((c.row-2)/CFG.CHUNK)*CFG.CHUNK))];
+      if(ctx.flow.getLastRow()!==ctx.last)throw Error('New rows appeared. No write.');
+      for(const start of starts){checkTime(t);for(const r of readBlock(ctx,start,Math.min(CFG.CHUNK,ctx.last-start+1))){if(affected.has(r.row)&&JSON.stringify(r)!==JSON.stringify(byRow.get(r.row)))throw Error('Target row changed: '+r.row+'. No write.');}}
+      checkTime(t);
+      const data=p.changes.map(c=>({range:"'New Flow'!"+c.col+c.row,values:[[c.value]]}));
+      writeStarted=true;
+      const res=Sheets.Spreadsheets.Values.batchUpdate({valueInputOption:'RAW',data},CFG.ID);
+      console.log('WRITE COMPLETE '+(res.totalUpdatedCells??data.length)+' cells. Run verifyNamingResults separately.');
+      return {...summary,writtenCells:res.totalUpdatedCells??data.length};
+    }catch(e){console.error((writeStarted?'WRITE STATUS MAY BE UNKNOWN; VERIFY FIRST: ':'NO WRITE STARTED: ')+e.message);throw e;}finally{lock.releaseLock();}
+  }
+  return {run,faKey,enKey,bankAdd,blocked,reason,plan,faCandidates,enCandidates,scope,dict,config:CFG};
+})();
+// Replace the entire old Naming script. Run full to fix both languages; preview never writes.
+function fixRedDuplicateNames(){return NAMING_V6.run('fixFA');}
+function fixRedPersianNames(){return NAMING_V6.run('fixFA');}
+function fixRedEnglishNames(){return NAMING_V6.run('fixEN');}
+function generateSuggestedNames(){return NAMING_V6.run('generate');}
+function verifyNamingResults(){return NAMING_V6.run('verify');}
+function runFullNamingProcess(){return NAMING_V6.run('fixBoth');}
+function previewFullNamingProcess(){return NAMING_V6.run('fixBoth',true);}

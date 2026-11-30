@@ -1,0 +1,29 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bundle Node and compile the shell
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP\node.zip"
+          Invoke-WebRequest "https://nodejs.org/dist/v20.18.1/node-v20.18.1-win-x64.zip" -OutFile $zip
+          Expand-Archive $zip "$env:RUNNER_TEMP\node"
+          New-Item -ItemType Directory desktop\dist | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\node\node-v20.18.1-win-x64\node.exe" desktop\dist\node.exe
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe "/out:desktop\dist\Longtail.exe" /reference:System.Windows.Forms.dll desktop\Launcher.cs
+          choco install nsis -y
+          & "$env:ProgramFiles\NSIS\makensis.exe" "/DOUT=desktop\dist\LongtailWorkspace-Setup.exe" "/DLAUNCHER=desktop\dist\Longtail.exe" "/DVERSION=0.2.0" desktop\setup.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: longtail-windows
+          path: desktop/dist/*

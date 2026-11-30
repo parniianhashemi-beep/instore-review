@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/task-header.css">
+<link rel="stylesheet" href="/longtail.css">
 <link rel="stylesheet" href="/modal.css">
 <title>بررسی فعال‌سازی حضوری</title>
 <style>
@@ -408,21 +409,40 @@
   }
 </style>
 </head>
-<body class="signed-out" data-stamp="sheet-dash">
+<body class="longtail signed-out" data-stamp="sheet-dash">
 <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
   <div class="auth-card">
     <h1 id="auth-title">ورود به بررسی فعال‌سازی</h1>
-    <p>برای دیدن اطلاعات و ثبت تصمیم، با حساب Google مجاز وارد شوید.</p>
+    <p>برای دیدن اطلاعات و ثبت تصمیم وارد شوید.</p>
+    <form id="password-login" hidden>
+      <label>نام کاربری <input id="login-username" autocomplete="username" required></label>
+      <label>رمز عبور <input id="login-password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">ورود</button>
+    </form>
     <div id="google-signin"></div>
     <p id="auth-message" role="status" aria-live="polite">در حال آماده‌کردن ورود امن…</p>
   </div>
 </section>
-<header class="task-header" data-task-header="merchant-matching">
+<header class="task-header" data-task-header="merchant-matching" data-task-guide="merchant-guide">
   <h1 lang="en">Merchant Matching</h1>
   <div class="task-header-extra" data-task-header-extra dir="rtl">
-    <a class="ghost" id="open-sheet" href="https://docs.google.com/spreadsheets/d/1YF81MqW8l3GKwwQCj74c8HfaBDEaN6hpOgGXgmtqA6I/edit" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">باز کردن شیت گزارش</a>
+    <a class="ghost" href="/naming.html" target="_top">Naming</a> <a class="ghost" id="open-sheet" href="https://docs.google.com/spreadsheets/d/1YF81MqW8l3GKwwQCj74c8HfaBDEaN6hpOgGXgmtqA6I/edit" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">باز کردن شیت گزارش</a>
   </div>
 </header>
+<dialog class="task-header-dialog" id="merchant-guide">
+  <h2>راهنمای بررسی فعال‌سازی</h2>
+  <ul>
+    <li>صف فقط ردیف‌هایی است که ستون N دقیقاً ONLINE SITE EXISTS - DUPLICATE NAME KEPT باشد، ستون P خالی باشد و ستون Z خالی یا غیر از Completed باشد.</li>
+    <li>یک‌بار دکمهٔ آبی «بررسی خودکار و ثبت گزارش در شیت» را بزنید. نوار پیشرفت تعداد ردیف و درصد را نشان می‌دهد. وقتی بررسی تمام شده و هنوز در شیت نوشته می‌شود، وضعیت «در حال نوشتن نتایج» است. پایان فقط بعد از نوشتن هر پنج تب گزارش است.</li>
+    <li>سه نتیجه داریم: آمادهٔ فعال‌سازی، نیاز به تغییر نام، و نیازمند بررسی دستی. عدد آماده را با تعداد تطبیق آنلاین یکی نگیرید؛ کارت‌ها جدا هستند.</li>
+    <li>لینک سایت: خود سایت و صفحهٔ اختصاصی اینماد (نه صفحهٔ اصلی اینماد) خوانده می‌شود. باز نشدن سایت و باز نشدن اینماد دلیل جدا دارند. نبودن ردیف در تب online به‌تنهایی مانع آماده شدن نیست.</li>
+    <li>اگر فقط شهر جور نباشد، نتیجه بررسی دستی است. اگر صاحب امتیاز یا کالاها روشن فرق داشته باشند، نتیجه نیاز به تغییر نام است. اختلاف کوچک نام، مثل «روناک» و «پوشاک زنانه روناک»، همان نام حساب می‌شود.</li>
+    <li>لینک سوشال با تب social سنجیده می‌شود و قواعد سایت و اینماد برایش اجرا نمی‌شود. کد ملیِ جور با لینک، آماده است. فقط اختلاف نامِ مبهم بررسی دستی است. اختلاف چیز دیگری جز نام، نیاز به تغییر نام است.</li>
+    <li>در فهرست، نام اصلی فروشگاه دیده می‌شود. پیشنهاد نام در جزئیات همان ردیف است. برنامه فروشگاه را فعال نمی‌کند و نام را در New Flow عوض نمی‌کند. ثبت نام در بخش Naming است.</li>
+    <li>هر اجرای خودکار، پنج تب گزارش را پاک می‌کند و از نو می‌نویسد. چیزی به ته جدول اضافه نمی‌شود.</li>
+  </ul>
+  <form method="dialog"><button type="button" id="start-tour">راهنمای مرحله‌به‌مرحله</button> <button>بستن</button></form>
+</dialog>
 <script src="/task-header.js"></script>
 <div class="wrap">
   <div class="cards" id="cards">
@@ -2567,9 +2587,9 @@
       { page: "خانه", sel: "h1", title: "این صفحه", body: "اینجا درخواست‌های فعال‌سازی فروشگاه حضوری را می‌بینید. شمارنده‌ها بالا هستند و دکمهٔ آبی نتیجه را در شیت می‌نویسد." },
       { page: "خانه", sel: "#card-box-all", title: "همه درخواست‌ها", body: "تعداد همهٔ درخواست‌هایی که از شیت خوانده شده است." },
       { page: "خانه", sel: "#card-box-reviewed", title: "بررسی‌شده تا الان", body: "ردیف‌های New Flow با شرط دقیق ستون N و ستون P غیرخالی یا ستون Z برابر Completed؛ سابقهٔ تصمیمشان فقط در اپ نگه‌داری می‌شود." },
-      { page: "خانه", sel: "#card-box-ready", title: "آماده فعال‌سازی", body: "درخواست‌هایی که نامشان با یک فروشنده در شیت یکی است." },
-      { page: "خانه", sel: "#card-box-rename", title: "نیاز به تغییر نام", body: "درخواست‌هایی که بررسی برایشان نام تازه پیشنهاد کرده است." },
-      { page: "خانه", sel: "#card-box-manual", title: "نیازمند بررسی دستی", body: "درخواست‌هایی که یک فروشندهٔ مشخص برایشان پیدا نشده است." },
+      { page: "خانه", sel: "#card-box-ready", title: "آماده فعال‌سازی", body: "درخواست‌هایی که معیارهای لازم‌شان جور شده است. این عدد با تعداد تطبیق آنلاین یکی نیست." },
+      { page: "خانه", sel: "#card-box-rename", title: "نیاز به تغییر نام", body: "درخواست‌هایی که طبق قواعد باید با نام تازه بررسی شوند." },
+      { page: "خانه", sel: "#card-box-manual", title: "نیازمند بررسی دستی", body: "درخواست‌هایی که سایت یا اینماد باز نشده، یا فقط یک مورد غیرقطعی مانده است." },
       { page: "خانه", sel: "#status-line", title: "وضعیت", body: "این خط می‌گوید برنامه الان چه کار می‌کند." },
       { page: "خانه", sel: "#preview-label", title: "پیش‌نمایش", body: "اگر این را روشن کنید، دکمهٔ آبی فقط نتیجه را نشان می‌دهد و شیت را عوض نمی‌کند." },
       { page: "خانه", sel: "#run", title: "دکمهٔ آبی", body: "یک بار بزنید. داده‌های هر پنج تب خروجی کامل پاک و نتیجهٔ فعال تازه نوشته می‌شود. ردیف‌های بررسی‌شده فقط در اپ می‌مانند؛ تب‌های New Flow، online و social تغییر نمی‌کنند." },
@@ -2577,7 +2597,7 @@
       { page: "خانه", sel: "#help-toggle", title: "راهنما", body: "هر وقت خواستید این راهنما را از اول ببینید، همین دکمه را بزنید." },
       { page: "نتیجه‌ها", sel: "#results-title", title: "نتیجه بررسی‌ها", body: "جدول پایین، نتیجهٔ هر درخواست را نشان می‌دهد." },
       { page: "نتیجه‌ها", sel: "#chip-all", title: "همه", body: "همهٔ ردیف‌ها را نشان می‌دهد." },
-      { page: "نتیجه‌ها", sel: "#chip-ready", title: "اسم آنلاین", body: "فقط ردیف‌های آمادهٔ فعال‌سازی را نشان می‌دهد." },
+      { page: "نتیجه‌ها", sel: "#chip-ready", title: "آماده فعال‌سازی", body: "فقط ردیف‌های آمادهٔ فعال‌سازی را نشان می‌دهد." },
       { page: "نتیجه‌ها", sel: "#chip-rename", title: "نیاز به تغییر نام", body: "فقط ردیف‌هایی را نشان می‌دهد که نامشان باید عوض شود." },
       { page: "نتیجه‌ها", sel: "#chip-manual", title: "دستی", body: "فقط ردیف‌هایی را نشان می‌دهد که باید دستی دیده شوند." },
       { page: "نتیجه‌ها", sel: "#search", title: "جست‌وجو", body: "شناسه یا اسم را بنویسید تا همان ردیف پیدا شود." },
@@ -2710,7 +2730,7 @@
     if (!seen) startTour();
   }
   document.getElementById("run").addEventListener("click", runReview);
-  document.getElementById("help-toggle").addEventListener("click", startTour);
+  document.getElementById("start-tour")?.addEventListener("click", () => { document.getElementById("merchant-guide").close(); startTour(); });
   document.getElementById("help-inline").addEventListener("click", toggleHelp);
   document.getElementById("prev").addEventListener("click", () => step(-1));
   document.getElementById("next").addEventListener("click", () => step(1));
@@ -2926,9 +2946,32 @@
     const status = document.getElementById("auth-message");
     const button = document.getElementById("google-signin");
     screen.hidden = false;
-    status.textContent = message || "برای ورود از حساب Google استفاده کنید.";
+    status.textContent = message || "برای ادامه وارد شوید.";
+    const passwordForm = document.getElementById("password-login");
     if (!GOOGLE_CLIENT_ID) {
-      status.textContent = "ورود هنوز روی میزبان تنظیم نشده است.";
+      passwordForm.hidden = false;
+      if (!passwordForm.dataset.bound) {
+        passwordForm.dataset.bound = "1";
+        passwordForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          status.textContent = "در حال ورود…";
+          try {
+            const result = await fetch("/auth/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                username: document.getElementById("login-username").value,
+                password: document.getElementById("login-password").value,
+              }),
+            });
+            const data = await result.json().catch(() => ({}));
+            if (!result.ok || !data.ok) throw new Error(data.error || "ورود انجام نشد.");
+            window.location.reload();
+          } catch (error) {
+            status.textContent = error.message || "ورود انجام نشد.";
+          }
+        });
+      }
       return;
     }
     if (loginButtonRendered) return;
