@@ -4,7 +4,6 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { hashPassword } from "../lib/passwords.js"
 import { sealSecret } from "../lib/credential-crypto.js"
-import { SERVICE_ACCOUNT_EMAIL } from "../lib/sheet-ids.js"
 
 function arg(name) {
   const index = process.argv.indexOf(name)
@@ -20,10 +19,11 @@ if (!artifact || !keyPath || !adminPassword) {
   process.exit(2)
 }
 const account = JSON.parse(readFileSync(keyPath, "utf8"))
-if (account.client_email !== SERVICE_ACCOUNT_EMAIL || !String(account.private_key || "").includes("BEGIN PRIVATE KEY")) {
-  console.error("The JSON is not the expected service account.")
+if (!account.client_email || !String(account.private_key || "").includes("BEGIN PRIVATE KEY")) {
+  console.error("The JSON is not a service account key.")
   process.exit(1)
 }
+console.log("Baking key for", account.client_email)
 if (spawnSync("makensis", ["-VERSION"], { stdio: "ignore" }).status !== 0) {
   console.error("Install NSIS on Ubuntu first: sudo apt-get update && sudo apt-get install -y nsis")
   process.exit(1)

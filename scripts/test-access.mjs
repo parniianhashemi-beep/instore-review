@@ -15,7 +15,7 @@ assert.equal(normalizePermissions({ merchantRead: true, namingRead: false }).nam
 const password = hashPassword("secret-1")
 assert.equal(verifyPassword("secret-1", password), true)
 assert.equal(verifyPassword("nope", password), false)
-const fake = JSON.stringify({ client_email: "general-service-account@turing-clock-510312-s9.iam.gserviceaccount.com", private_key: "BEGIN PRIVATE KEY\nfake\n" })
+const fake = JSON.stringify({ client_email: "longtaril-workspace@longtail-516317.iam.gserviceaccount.com", private_key: "BEGIN PRIVATE KEY\nfake\n" })
 const opened = openSecret(sealSecret(fake))
 assert.equal(opened, fake)
 assert.equal(sealSecret(fake).join("").includes("BEGIN PRIVATE KEY"), false)

@@ -1,8 +1,8 @@
 import { createSign, randomBytes } from "node:crypto"
 import { readFileSync } from "node:fs"
-import { basename, resolve } from "node:path"
+import { resolve } from "node:path"
 import { createHash } from "node:crypto"
-import { DRIVE_UPDATE_FOLDER_NAME, SERVICE_ACCOUNT_EMAIL } from "../lib/sheet-ids.js"
+import { driveUpdateFolderId } from "../lib/sheet-ids.js"
 
 function arg(name) {
   const index = process.argv.indexOf(name)
@@ -12,13 +12,14 @@ function arg(name) {
 const keyPath = resolve(arg("--key"))
 const installer = resolve(arg("--installer"))
 const version = arg("--version") || JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version
+const folder = arg("--folder") || process.env.LONGTAIL_DRIVE_FOLDER_ID || driveUpdateFolderId()
 if (!keyPath || !installer) {
-  console.error("Usage: node scripts/publish-update.mjs --key /path/service-account.json --installer ./Longtail-Workspace-Setup.exe [--version 0.2.0]")
+  console.error("Usage: node scripts/publish-update.mjs --key /path/service-account.json --installer ./Longtail-Workspace-Setup.exe [--version 0.2.0] [--folder FOLDER_ID]")
   process.exit(2)
 }
 const account = JSON.parse(readFileSync(keyPath, "utf8"))
-if (account.client_email !== SERVICE_ACCOUNT_EMAIL) {
-  console.error("The JSON is not the expected service account.")
+if (!account.client_email || !String(account.private_key || "").includes("BEGIN PRIVATE KEY")) {
+  console.error("The JSON is not a service account key.")
   process.exit(1)
 }
 
@@ -67,12 +68,9 @@ async function upload(access, parent, name, bytes, mime) {
 }
 
 const access = await token()
-const listed = await api(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`name = '${DRIVE_UPDATE_FOLDER_NAME}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`)}&fields=files(id,name)&pageSize=5`, access)
-const folder = listed.files?.[0]?.id
-if (!folder) throw new Error(`Drive folder "${DRIVE_UPDATE_FOLDER_NAME}" was not found.`)
 const bytes = readFileSync(installer)
 const fileName = `LongtailWorkspace-Setup-${version}.exe`
 await upload(access, folder, fileName, bytes, "application/vnd.microsoft.portable-executable")
 const manifest = Buffer.from(JSON.stringify({ version, fileName, sha256: createHash("sha256").update(bytes).digest("hex") }, null, 2))
 await upload(access, folder, "manifest.json", manifest, "application/json")
-console.log(`Uploaded ${fileName} and manifest.json to ${DRIVE_UPDATE_FOLDER_NAME} (${basename(folder)})`)
+console.log(`Uploaded ${fileName} and manifest.json to folder ${folder}`)

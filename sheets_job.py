@@ -18,7 +18,6 @@ from classify import KEEP_TABS, OUTPUT_TABS, classify_tables, output_tables
 
 ROOT = Path(__file__).resolve().parent
 KEY_PATH = ROOT / "service-account.json"
-ACCOUNT = "general-service-account@turing-clock-510312-s9.iam.gserviceaccount.com"
 SOURCE_ID = "19dQcEMVJUEtD9PJD7l84l4JsZH2hxNoK9ejCWN3nH1M"
 REPORT_ID = "1YF81MqW8l3GKwwQCj74c8HfaBDEaN6hpOgGXgmtqA6I"
 SOURCE_TABS = ("New Flow", "online", "social")
@@ -53,7 +52,7 @@ def load_key() -> dict:
             raise SheetError("فایل کلید سرویس خوانده نشد.") from exc
     email = str(key.get("client_email") or "")
     private = str(key.get("private_key") or "")
-    if email != ACCOUNT or "BEGIN PRIVATE KEY" not in private:
+    if "@" not in email or "BEGIN PRIVATE KEY" not in private:
         raise SheetError("فایل کلید سرویس برای این حساب نیست.")
     return key
 
