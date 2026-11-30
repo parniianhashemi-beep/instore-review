@@ -3,7 +3,7 @@
   const get = name => document.getElementById("contract-" + name);
   const buttons = [...workspace.querySelectorAll("[data-contract-group]")];
   const search = get("search");
-  const channelOptions = [...get("channels").querySelectorAll("input")];
+  const channelOptions = [...get("channels").querySelectorAll("input[data-channel]")];
   const refresh = get("refresh");
   const status = get("status");
   const sources = {
@@ -12,8 +12,8 @@
     online: ["Pending", "SMR-Online/Instore"],
   };
   const channelLabels = {
-    "IN_STORE,ONLINE": "Online / Instore",
-    "IN_STORE,ONLINE,SOCIAL": "Online / Instore / Social",
+    "IN_STORE,ONLINE": "Online / In-Store",
+    "IN_STORE,ONLINE,SOCIAL": "Online / In-Store / Social",
   };
   const format = new Intl.NumberFormat("en-US");
   const summaryFormat = new Intl.NumberFormat("en-US");
@@ -24,7 +24,7 @@
   function renderLastUpdate(timestamp) {
     const parts = Object.fromEntries(updatedFormat.formatToParts(timestamp).map(part => [part.type, part.value]));
     const label = document.createElement("span");
-    label.textContent = "Last update: ";
+    label.textContent = "Last Updated: ";
     const date = document.createElement("bdi");
     date.dir = "ltr";
     date.textContent = `${parts.year}/${parts.month}/${parts.day}, ${parts.hour}:${parts.minute}`;

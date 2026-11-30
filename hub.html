@@ -130,20 +130,21 @@
     </dialog>
     <div class="contract-top">
       <div>
-        <h2 lang="en" dir="ltr">Unreviewed Contracts</h2>
+        <h2 lang="en" dir="ltr">Pending Contract Reviews</h2>
       </div>
       <div class="contract-refresh-wrap" dir="ltr">
-        <div class="contract-refresh-controls"><button id="contract-refresh" class="contract-refresh" type="button">Update Data</button><span id="contract-refresh-progress" role="status" aria-live="polite" hidden></span></div>
-        <p id="contract-updated" dir="ltr">Last update: —</p>
+        <div class="contract-refresh-controls"><button id="contract-refresh" class="contract-refresh" type="button">Refresh Data</button><span id="contract-refresh-progress" role="status" aria-live="polite" hidden></span></div>
+        <p id="contract-updated" dir="ltr">Last Updated: —</p>
       </div>
     </div>
 
     <div class="contract-summary" aria-label="خلاصه قراردادهای واجد شرایط">
-      <article><strong id="summary-total">—</strong><b>Total Contracts</b></article>
+      <article><strong id="summary-total">—</strong><b>Total Pending Reviews</b></article>
       <article><strong id="summary-promotery">—</strong><b>Promotery</b></article>
-      <article><strong id="summary-self">—</strong><b>Self Sign-up</b></article>
-      <article><strong id="summary-online">—</strong><b>Online / Instore</b></article>
-      <article><strong id="summary-social">—</strong><b>Online / Instore / Social</b></article>
+      <article><strong id="summary-self">—</strong><b>Self Sign-Up</b></article>
+      <article><strong id="summary-online">—</strong><b>Online / In-Store</b></article>
+      <article><strong id="summary-social">—</strong><b>Online / In-Store / Social</b></article>
+      <article><strong>—</strong><b>Social / In-Store</b></article>
     </div>
     <p id="contract-unexpected" class="contract-warning" role="status" hidden></p>
     <nav class="contract-tabs" aria-label="بخش‌های بررسی قرارداد">
@@ -153,9 +154,9 @@
       <button type="button" data-contract-tab="history" aria-pressed="false">Upload History</button>
     </nav>
     <nav class="contract-groups" aria-label="گروه قرارداد">
-      <button type="button" data-contract-group="promotery" aria-pressed="true"><bdi>Promotery</bdi><strong>—</strong></button>
-      <button type="button" data-contract-group="self-signup" aria-pressed="false"><bdi>Self Sign-up</bdi><strong>—</strong></button>
-      <button type="button" data-contract-group="online" aria-pressed="false"><bdi>Online / Instore / Social</bdi><strong>—</strong></button>
+      <button type="button" data-contract-group="promotery" aria-pressed="true"><span class="contract-group-copy"><bdi>Promotery</bdi><small>(In-Store Only)</small></span><strong>—</strong></button>
+      <button type="button" data-contract-group="self-signup" aria-pressed="false"><span class="contract-group-copy"><bdi>Self Sign-Up</bdi><small>(In-Store Only)</small></span><strong>—</strong></button>
+      <button type="button" data-contract-group="online" aria-pressed="false"><bdi>Online / In-Store / Social</bdi><strong>—</strong></button>
     </nav>
 
     <section class="contract-panel" id="contract-main-panel" aria-labelledby="contract-table-title">
@@ -170,8 +171,9 @@
       </div>
       <fieldset id="contract-channels" hidden>
         <legend>نوع قرارداد</legend>
-        <label><input type="checkbox" value="IN_STORE,ONLINE" checked> <bdi>Online / Instore</bdi> <span>—</span></label>
-        <label><input type="checkbox" value="IN_STORE,ONLINE,SOCIAL" checked> <bdi>Online / Instore / Social</bdi> <span>—</span></label>
+        <label><input type="checkbox" data-channel value="IN_STORE,ONLINE" checked> <bdi>Online / In-Store</bdi> <span>—</span></label>
+        <label><input type="checkbox" data-channel value="IN_STORE,ONLINE,SOCIAL" checked> <bdi>Online / In-Store / Social</bdi> <span>—</span></label>
+        <label class="contract-channel-placeholder"><input type="checkbox" disabled> <bdi>Social / In-Store</bdi> <span>—</span></label>
       </fieldset>
       <p id="contract-required-rules" class="contract-rules"></p>
       <div id="contract-active-filters" class="contract-active-filters" aria-label="فیلترهای فعال"></div>

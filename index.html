@@ -442,7 +442,7 @@
     <div id="review-progress" class="download" hidden>
       <p class="download-meta">
         <span id="review-rate" data-testid="review-rate">0 از 0 ردیف بررسی شده</span>
-        <span id="review-left" data-testid="review-left">0٪ پیشرفت</span>
+        <span id="review-left" data-testid="review-left">0٪</span>
       </p>
       <div id="review-track" class="download-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 درصد پیشرفت">
         <div id="review-bar" class="download-fill"></div>
@@ -2442,7 +2442,7 @@
     rate.textContent = safeChecked + " از " + safeTotal + " ردیف بررسی شده";
     left.textContent = stage === "writing"
       ? "در حال نوشتن نتایج · " + donePercent + "٪"
-      : donePercent + "٪ پیشرفت";
+      : donePercent + "٪";
     bar.style.width = donePercent + "%";
     track.setAttribute("aria-valuenow", String(donePercent));
     track.setAttribute("aria-valuetext", donePercent + " درصد پیشرفت");
