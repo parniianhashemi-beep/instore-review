@@ -5,6 +5,7 @@ node_modules
 __pycache__
 /desktop/dist/
 /build/
+/keyless-stage/
 Longtail-Workspace-Setup.exe
 LongtailWorkspace-Setup*.exe
 longtail-keyless.zip

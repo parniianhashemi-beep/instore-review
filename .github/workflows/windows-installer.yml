@@ -21,7 +21,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $stage = Join-Path $env:RUNNER_TEMP "longtail-stage"
+          $stage = Join-Path $env:GITHUB_WORKSPACE "keyless-stage"
           New-Item -ItemType Directory -Force $stage | Out-Null
           $nodeZip = Join-Path $env:RUNNER_TEMP "node.zip"
           Invoke-WebRequest "https://nodejs.org/dist/v20.18.1/node-v20.18.1-win-x64.zip" -OutFile $nodeZip
@@ -36,10 +36,9 @@ jobs:
           foreach ($dir in @("desktop","lib","app","public")) {
             Copy-Item $dir (Join-Path $stage $dir) -Recurse
           }
-          $zip = Join-Path $env:GITHUB_WORKSPACE "longtail-keyless.zip"
-          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip
+          if (Test-Path (Join-Path $stage "node_modules")) { throw "node_modules must not be packaged." }
       - uses: actions/upload-artifact@v4
         with:
           name: longtail-keyless
-          path: longtail-keyless.zip
+          path: keyless-stage
           if-no-files-found: error
