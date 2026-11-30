@@ -23,7 +23,10 @@
   const fieldNames = { category: "دسته", city: "شهر", status: "وضعیت قرارداد", action: "اقدام", ownership: "نوع مالکیت", channel: "نوع قرارداد" };
   const presetKey = "contract-review-filter-presets-v1";
   function readPresets() {
-    try { return JSON.parse(localStorage.getItem(presetKey) || "{}"); } catch { return {}; }
+    try {
+      const value = JSON.parse(localStorage.getItem(presetKey) || "{}");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch { return {}; }
   }
   function refreshPresets() {
     const select = get("preset-list");
@@ -144,6 +147,19 @@
       chip.addEventListener("click", () => { delete filter.texts[field]; updateGroup(); filter.page = 1; load(); });
       container.append(chip);
     }
+    for (const [field, value] of Object.entries(filter.dates || {})) {
+      if (!value) continue;
+      const chip = document.createElement("button"); chip.type = "button";
+      chip.textContent = (field === "from" ? "از تاریخ " : "تا تاریخ ") + value + " ×";
+      chip.addEventListener("click", () => { delete filter.dates[field]; updateGroup(); filter.page = 1; load(); });
+      container.append(chip);
+    }
+    if (filter.search) {
+      const chip = document.createElement("button"); chip.type = "button";
+      chip.textContent = "جست‌وجو: " + filter.search + " ×";
+      chip.addEventListener("click", () => { filter.search = ""; updateGroup(); filter.page = 1; load(); });
+      container.append(chip);
+    }
   }
   let activeGroup = "promotery";
   let activeRequest;
@@ -198,10 +214,11 @@
   }
 
   function render(data) {
+    let removedSelections = 0;
     if (currentSnapshot !== null && currentSnapshot !== data.refreshedAt) {
       for (const [group, selected] of Object.entries(selections)) {
         const valid = new Set(data.validSelectionKeys?.[group] || []);
-        for (const key of selected) if (!valid.has(key)) selected.delete(key);
+        for (const key of selected) if (!valid.has(key)) { selected.delete(key); removedSelections++; }
       }
     }
     currentSnapshot = data.refreshedAt;
@@ -228,7 +245,7 @@
     get("updated").textContent = "آخرین دریافت داده‌ها " + updatedFormat.format(data.refreshedAt);
     get("rows").replaceChildren(...data.rows.map(row => {
       const tr = document.createElement("tr");
-      const key = JSON.stringify([row.sourceRow, row.caseId, row.createdAt, row.brand, row.englishName, row.category, row.city, row.status, row.action || "", row.channel || "", row.referral, row.ownership]);
+      const key = row.selectionKey;
       const select = document.createElement("input");
       select.type = "checkbox";
       select.setAttribute("aria-label", "انتخاب قرارداد " + row.caseId);
@@ -251,7 +268,8 @@
     get("prev").disabled = data.page <= 1;
     get("next").disabled = data.page >= data.pages;
     get("results").hidden = !data.count;
-    status.textContent = data.count ? `${format.format(data.count)} قرارداد در این فهرست` : "با فیلتر فعلی قراردادی پیدا نشد.";
+    status.textContent = (data.count ? `${format.format(data.count)} قرارداد در این فهرست` : "با فیلتر فعلی قراردادی پیدا نشد.")
+      + (removedSelections ? ` ${format.format(removedSelections)} انتخاب به دلیل تغییر اطلاعات مبدأ برداشته شد.` : "");
   }
   function applyColumnVisibility() {
     for (const input of workspace.querySelectorAll("[data-column]")) {
@@ -271,12 +289,15 @@
   async function load(force = false) {
     clearTimeout(searchTimer);
     activeRequest?.abort();
+    get("pre-transfer").hidden = true;
+    for (const id of ["return-filters", "cancel-preview", "copy-preview", "confirm-transfer"]) get(id).hidden = true;
     const controller = new AbortController();
     activeRequest = controller;
     const { page, search: query } = filters[activeGroup];
     const params = new URLSearchParams({ group: activeGroup, page, q: query });
+    if (currentSnapshot !== null) params.set("snapshot", String(currentSnapshot));
     for (const [field, values] of Object.entries(filters[activeGroup].fields)) {
-      const param = filters[activeGroup].modes?.[field] === "exclude" ? "exclude_" + field : field;
+      const param = filters[activeGroup].modes?.[field] === "exclude" ? "exclude_" + field : "filter_" + field;
       for (const value of values) params.append(param, value);
     }
     for (const [field, value] of Object.entries(filters[activeGroup].texts || {})) if (value) params.set("text_" + field, value);
@@ -296,6 +317,8 @@
     get("results").hidden = true;
     get("select-all").disabled = true;
     get("transfer-preview").disabled = true;
+    get("preset-apply").disabled = true;
+    get("preset-update").disabled = true;
     get("sign-in").hidden = true;
     try {
       const response = await fetch("/contract-preview?" + params, { signal: controller.signal });
@@ -320,6 +343,8 @@
         refresh.disabled = false;
         get("select-all").disabled = !loaded;
         get("transfer-preview").disabled = !loaded;
+        get("preset-apply").disabled = !loaded;
+        get("preset-update").disabled = !loaded;
       }
     }
   }
@@ -394,32 +419,51 @@
       .filter(([, values]) => values.length)
       .map(([field, values]) => (fieldNames[field] || field) + " " + (filters[activeGroup].modes?.[field] === "exclude" ? "به‌جز " : "شامل ") + values.map(value => value || "خالی").join("، "))
       .join(" | ");
+    const textSummary = Object.entries(filters[activeGroup].texts || {}).filter(([, value]) => value)
+      .map(([field, value]) => ({ caseId: "شناسه", brand: "نام فارسی", englishName: "نام انگلیسی", referral: "کد ارجاع" }[field] || field) + ": " + value).join("، ");
+    const dates = filters[activeGroup].dates || {};
+    const channelSummary = activeGroup === "online" ? channelOptions.filter(input => input.checked).map(input => channelLabels[input.value]).join("، ") || "هیچ‌کدام" : "—";
     report.textContent = "پیش‌نمایش انتقال · گروه " + activeGroup
       + " · نتایج فیلتر " + format.format(lastCount)
       + " · انتخاب‌شده " + format.format(selections[activeGroup].size)
       + " · انتخاب‌شده در نتایج فعلی " + format.format(matchingSelected)
       + " · مقصد " + sources[activeGroup][1]
       + " · فیلترها " + (filterSummary || "بدون فیلتر انتخابی")
+      + " · فیلترهای متنی " + (textSummary || "ندارد")
+      + " · نوع قرارداد " + channelSummary
+      + " · تاریخ ایجاد از " + (dates.from || "ابتدا") + " تا " + (dates.to || "اکنون")
       + " · جست‌وجو " + (filters[activeGroup].search || "ندارد")
-      + " · تعداد قابل انتقال و موارد تکراری یا نیازمند بررسی هنوز تعیین نشده‌اند.";
-    for (const id of ["return-filters", "cancel-preview", "confirm-transfer"]) get(id).hidden = false;
+      + " · تعداد واجد شرایط انتخاب‌شده در دادهٔ فعلی " + format.format(selections[activeGroup].size)
+      + " · تعداد نهایی انتقال، موارد تکراری و نیازمند بررسی: تعیین نشده."
+      + " · این گزارش آزمایشی است و پیش از انتقال واقعی باید داده‌ها دوباره بررسی و گزارش تأیید شود.";
+    for (const id of ["return-filters", "cancel-preview", "copy-preview", "confirm-transfer"]) get(id).hidden = false;
     tabButtons.find(button => button.dataset.contractTab === "reports").click();
   });
   get("return-filters").addEventListener("click", () => tabButtons.find(button => button.dataset.contractTab === "filters").click());
   get("cancel-preview").addEventListener("click", () => {
     get("pre-transfer").hidden = true;
-    for (const id of ["return-filters", "cancel-preview", "confirm-transfer"]) get(id).hidden = true;
+    for (const id of ["return-filters", "cancel-preview", "copy-preview", "confirm-transfer"]) get(id).hidden = true;
     tabButtons.find(button => button.dataset.contractTab === "filters").click();
+  });
+  get("copy-preview").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(get("pre-transfer").textContent); get("copy-preview").textContent = "کپی شد"; }
+    catch { get("copy-preview").textContent = "کپی انجام نشد"; }
   });
   refresh.addEventListener("click", () => load(true));
   get("preset-save").addEventListener("click", () => {
     const name = get("preset-name").value.trim();
-    if (!name) return;
+    if (!name || ["__proto__", "prototype", "constructor"].includes(name)) { status.textContent = "نام دیگری برای تنظیم فیلتر وارد کنید."; return; }
     const presets = readPresets();
     presets[activeGroup] ||= {};
     presets[activeGroup][name] = { search: filters[activeGroup].search, fields: filters[activeGroup].fields, modes: filters[activeGroup].modes || {}, texts: filters[activeGroup].texts || {}, dates: filters[activeGroup].dates || {}, channels: channelOptions.filter(input => input.checked).map(input => input.value) };
     try { localStorage.setItem(presetKey, JSON.stringify(presets)); refreshPresets(); get("preset-list").value = name; }
     catch { status.textContent = "ذخیرهٔ تنظیم فیلتر انجام نشد."; }
+  });
+  get("preset-update").addEventListener("click", () => {
+    const name = get("preset-list").value;
+    if (!name) { status.textContent = "ابتدا یک تنظیم ذخیره‌شده را انتخاب کنید."; return; }
+    get("preset-name").value = name;
+    get("preset-save").click();
   });
   get("preset-apply").addEventListener("click", () => {
     const preset = readPresets()[activeGroup]?.[get("preset-list").value];

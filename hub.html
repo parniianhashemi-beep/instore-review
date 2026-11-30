@@ -156,6 +156,7 @@
       <div class="contract-preset">
         <label>نام تنظیم فیلتر <input id="contract-preset-name" maxlength="80"></label>
         <button type="button" id="contract-preset-save">ذخیره تنظیم</button>
+        <button type="button" id="contract-preset-update">به‌روزرسانی تنظیم انتخاب‌شده</button>
         <select id="contract-preset-list" aria-label="تنظیمات ذخیره‌شده"></select>
         <button type="button" id="contract-preset-apply">اعمال</button>
         <button type="button" id="contract-preset-delete">حذف</button>
@@ -179,6 +180,8 @@
           <label><input type="checkbox" data-column="5" checked> شهر</label>
           <label><input type="checkbox" data-column="6" checked> وضعیت</label>
           <label><input type="checkbox" data-column="7" checked> اقدام / نوع</label>
+          <label><input type="checkbox" data-column="8" checked> تاریخ ایجاد</label>
+          <label><input type="checkbox" data-column="9" checked> کد ارجاع</label>
         </details>
         <div class="contract-table-wrap">
           <table aria-labelledby="contract-table-title">
@@ -210,6 +213,7 @@
       <p id="contract-pre-transfer" hidden></p>
       <button type="button" id="contract-return-filters" hidden>بازگشت به فیلترها</button>
       <button type="button" id="contract-cancel-preview" hidden>لغو</button>
+      <button type="button" id="contract-copy-preview" hidden>کپی پیش‌نمایش</button>
       <button type="button" id="contract-confirm-transfer" disabled hidden>تأیید انتقال</button>
       <p>هنوز انتقالی انجام نشده و گزارشی وجود ندارد.</p>
       <div class="contract-table-wrap"><table><thead><tr><th>شناسه عملیات</th><th>نوع قرارداد</th><th>اپراتور</th><th>تاریخ و مدت</th><th>مقصد</th><th>انتخاب‌شده</th><th>انتقال‌یافته</th><th>ردشده</th><th>ناموفق</th><th>وضعیت</th></tr></thead><tbody></tbody></table></div>
