@@ -38,95 +38,125 @@
       select.append(option);
     }
   }
+  const filterDialog = get("filter-dialog");
+  let availableOptions = {};
+  let filterDraft = null;
+
   function renderFilters(options) {
+    availableOptions = options;
     const container = get("filters");
-    const openFields = new Set([...container.querySelectorAll("details[open]")].map(details => details.dataset.field));
     container.replaceChildren();
     for (const [field, label] of Object.entries(fieldNames)) {
       if (field === "action" && activeGroup === "online") continue;
       if (field === "channel" && activeGroup !== "online") continue;
-      const details = document.createElement("details");
-      details.dataset.field = field;
-      details.open = openFields.has(field);
-      const summary = document.createElement("summary");
       const selected = filters[activeGroup].fields[field] || [];
-      summary.textContent = label + (selected.length ? " (" + format.format(selected.length) + ")" : "");
-      details.append(summary);
-      const input = document.createElement("input");
-      input.type = "search";
-      input.placeholder = "جست‌وجو در گزینه‌ها";
-      details.append(input);
-      const mode = document.createElement("select");
-      for (const [value, title] of [["include", "شامل"], ["exclude", "به‌جز"]]) {
-        const option = document.createElement("option");
-        option.value = value; option.textContent = title; mode.append(option);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "contract-filter-trigger";
+      button.dataset.field = field;
+      button.setAttribute("aria-haspopup", "dialog");
+      const title = document.createElement("span");
+      title.textContent = label;
+      button.append(title);
+      if (selected.length) {
+        const count = document.createElement("span");
+        count.className = "contract-filter-trigger-count";
+        count.textContent = format.format(selected.length);
+        count.setAttribute("aria-label", format.format(selected.length) + " گزینه انتخاب‌شده");
+        button.append(count);
+        button.classList.add("is-active");
+      } else {
+        const arrow = document.createElement("span");
+        arrow.className = "contract-filter-trigger-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "⌄";
+        button.append(arrow);
       }
-      mode.value = filters[activeGroup].modes?.[field] || "include";
-      mode.addEventListener("change", () => {
-        filters[activeGroup].modes ||= {};
-        filters[activeGroup].modes[field] = mode.value;
-        filters[activeGroup].page = 1;
-        load();
-      });
-      details.append(mode);
-      const order = document.createElement("select");
-      order.setAttribute("aria-label", "ترتیب گزینه‌های " + label);
-      for (const [value, title] of [["name", "ترتیب الفبایی"], ["count", "بیشترین تعداد"]]) {
-        const option = document.createElement("option"); option.value = value; option.textContent = title; order.append(option);
-      }
-      details.append(order);
-      const selectAll = document.createElement("button");
-      selectAll.type = "button";
-      selectAll.textContent = "انتخاب همه";
-      selectAll.addEventListener("click", () => {
-        filters[activeGroup].fields[field] = (options[field] || []).map(item => item.value);
-        filters[activeGroup].page = 1;
-        load();
-      });
-      details.append(selectAll);
-      const clear = document.createElement("button");
-      clear.type = "button";
-      clear.textContent = "پاک کردن";
-      clear.addEventListener("click", () => {
-        delete filters[activeGroup].fields[field];
-        filters[activeGroup].page = 1;
-        load();
-      });
-      details.append(clear);
-      const list = document.createElement("div");
-      list.className = "contract-filter-options";
-      const entries = [];
-      for (const item of (options[field] || []).sort((a, b) => a.value.localeCompare(b.value, "fa"))) {
-        const labelElement = document.createElement("label");
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = selected.includes(item.value);
-        checkbox.addEventListener("change", () => {
-          const values = new Set(filters[activeGroup].fields[field] || []);
-          if (checkbox.checked) values.add(item.value); else values.delete(item.value);
-          filters[activeGroup].fields[field] = [...values];
-          filters[activeGroup].page = 1;
-          load();
-        });
-        const text = document.createElement("span");
-        text.textContent = (item.value || "خالی") + " (" + format.format(item.count) + ")";
-        labelElement.append(checkbox, text);
-        list.append(labelElement);
-        entries.push({ element: labelElement, value: item.value, count: item.count });
-      }
-      order.addEventListener("change", () => {
-        entries.sort((a, b) => order.value === "count"
-          ? b.count - a.count || a.value.localeCompare(b.value, "fa")
-          : a.value.localeCompare(b.value, "fa"));
-        for (const entry of entries) list.append(entry.element);
-      });
-      input.addEventListener("input", () => {
-        for (const item of list.children) item.hidden = !item.textContent.toLowerCase().includes(input.value.toLowerCase());
-      });
-      details.append(list);
-      container.append(details);
+      button.addEventListener("click", () => openFilter(field));
+      container.append(button);
     }
   }
+
+  function openFilter(field) {
+    if (filterDialog.open || !fieldNames[field]) return;
+    filterDraft = {
+      field,
+      group: activeGroup,
+      values: new Set(filters[activeGroup].fields[field] || []),
+      options: (availableOptions[field] || []).map(item => ({ ...item })),
+    };
+    get("filter-dialog-title").textContent = "فیلتر " + fieldNames[field];
+    get("filter-option-search").value = "";
+    get("filter-mode").value = filters[activeGroup].modes?.[field] || "include";
+    get("filter-order").value = "name";
+    renderFilterOptions();
+    filterDialog.showModal();
+    get("filter-option-search").focus();
+  }
+
+  function renderFilterOptions() {
+    if (!filterDraft) return;
+    const query = get("filter-option-search").value.trim().toLowerCase();
+    const order = get("filter-order").value;
+    const items = filterDraft.options.filter(item => (item.value || "خالی").toLowerCase().includes(query));
+    items.sort((a, b) => order === "count"
+      ? b.count - a.count || a.value.localeCompare(b.value, "fa")
+      : a.value.localeCompare(b.value, "fa"));
+    const list = get("filter-option-list");
+    list.replaceChildren();
+    for (const item of items) {
+      const label = document.createElement("label");
+      label.className = "contract-filter-modal-option";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = filterDraft.values.has(item.value);
+      const value = document.createElement("bdi");
+      value.className = "contract-filter-option-value";
+      value.textContent = item.value || "خالی";
+      const count = document.createElement("span");
+      count.className = "contract-filter-option-records";
+      count.textContent = format.format(item.count);
+      count.setAttribute("aria-label", format.format(item.count) + " ردیف");
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) filterDraft.values.add(item.value);
+        else filterDraft.values.delete(item.value);
+        updateFilterDraftCount();
+      });
+      label.append(checkbox, value, count);
+      list.append(label);
+    }
+    get("filter-no-options").hidden = items.length > 0;
+    updateFilterDraftCount();
+  }
+
+  function updateFilterDraftCount() {
+    get("filter-option-count").textContent = format.format(filterDraft.values.size) + " گزینه انتخاب شده";
+  }
+
+  get("filter-option-search").addEventListener("input", renderFilterOptions);
+  get("filter-order").addEventListener("change", renderFilterOptions);
+  get("filter-option-all").addEventListener("click", () => {
+    for (const item of filterDraft.options) filterDraft.values.add(item.value);
+    renderFilterOptions();
+  });
+  get("filter-option-clear").addEventListener("click", () => {
+    filterDraft.values.clear();
+    renderFilterOptions();
+  });
+  for (const name of ["filter-close", "filter-cancel"]) {
+    get(name).addEventListener("click", () => filterDialog.close());
+  }
+  filterDialog.addEventListener("close", () => { filterDraft = null; });
+  get("filter-apply").addEventListener("click", () => {
+    if (!filterDraft || filterDraft.group !== activeGroup) { filterDialog.close(); return; }
+    const filter = filters[activeGroup];
+    filter.fields[filterDraft.field] = [...filterDraft.values];
+    filter.modes ||= {};
+    filter.modes[filterDraft.field] = get("filter-mode").value;
+    filter.page = 1;
+    filterDialog.close();
+    load();
+  });
   function renderActiveFilters() {
     const container = get("active-filters");
     container.replaceChildren();
@@ -309,17 +339,17 @@
   }
   for (const button of workspace.querySelectorAll("[data-open-filter]")) {
     button.addEventListener("click", () => {
-      tabButtons.find(item => item.dataset.contractTab === "filters").click();
-      const details = get("filters").querySelector('[data-field="' + button.dataset.openFilter + '"]');
-      if (details) { details.open = true; details.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      openFilter(button.dataset.openFilter);
     });
   }
   for (const button of workspace.querySelectorAll("[data-open-text], [data-open-date], [data-open-extra]")) {
     button.addEventListener("click", () => {
+      if (button.hasAttribute("data-open-extra")) {
+        openFilter(activeGroup === "online" ? "channel" : "action");
+        return;
+      }
       tabButtons.find(item => item.dataset.contractTab === "filters").click();
-      const target = button.hasAttribute("data-open-extra")
-        ? get("filters").querySelector('[data-field="' + (activeGroup === "online" ? "channel" : "action") + '"]')
-        : button.hasAttribute("data-open-date")
+      const target = button.hasAttribute("data-open-date")
           ? workspace.querySelector('[data-date-filter="from"]')
           : workspace.querySelector('[data-text-filter="' + button.dataset.openText + '"]');
       if (target) { if (target.tagName === "DETAILS") target.open = true; target.scrollIntoView({ block: "center" }); target.focus(); }

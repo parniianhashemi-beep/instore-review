@@ -100,6 +100,32 @@
   </main>
 
   <main class="contract-page" id="contract-review-workspace" hidden>
+    <dialog id="contract-filter-dialog" class="contract-filter-dialog" aria-labelledby="contract-filter-dialog-title">
+      <div class="contract-filter-modal">
+        <header class="contract-filter-modal-header">
+          <h2 id="contract-filter-dialog-title"></h2>
+          <button type="button" id="contract-filter-close" aria-label="بستن فیلتر">×</button>
+        </header>
+        <div class="contract-filter-modal-body">
+          <label class="contract-filter-search-label">جست‌وجو در گزینه‌ها <input type="search" id="contract-filter-option-search" placeholder="نام گزینه را بنویسید"></label>
+          <div class="contract-filter-modal-controls">
+            <label>نوع انتخاب <select id="contract-filter-mode"><option value="include">شامل</option><option value="exclude">به‌جز</option></select></label>
+            <label>ترتیب گزینه‌ها <select id="contract-filter-order"><option value="name">ترتیب الفبایی</option><option value="count">بیشترین تعداد</option></select></label>
+          </div>
+          <div class="contract-filter-modal-actions">
+            <button type="button" id="contract-filter-option-all">انتخاب همه</button>
+            <button type="button" id="contract-filter-option-clear">پاک کردن انتخاب</button>
+            <span id="contract-filter-option-count" role="status"></span>
+          </div>
+          <div id="contract-filter-option-list" class="contract-filter-modal-list"></div>
+          <p id="contract-filter-no-options" hidden>گزینه‌ای پیدا نشد.</p>
+        </div>
+        <footer class="contract-filter-modal-footer">
+          <button type="button" id="contract-filter-cancel">انصراف</button>
+          <button type="button" id="contract-filter-apply">اعمال فیلتر</button>
+        </footer>
+      </div>
+    </dialog>
     <div class="contract-top">
       <div>
         <h2>پیش‌نمایش قراردادها</h2>
