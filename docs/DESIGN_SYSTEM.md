@@ -1,4 +1,4 @@
-# Personal Work Hub design system
+# Longtail Workspace design system
 
 These standards apply to existing and future modules. Explicitly approved user preferences take priority. Preserve approved layouts, navigation, colors, dimensions and behavior.
 

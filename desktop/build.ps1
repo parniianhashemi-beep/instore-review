@@ -18,7 +18,7 @@ $launcher = Join-Path $dist 'Launcher.exe'
 $icon = Join-Path $root 'public\snapp-pay.ico'
 & $compiler /nologo /target:winexe /codepage:65001 "/out:$launcher" "/win32icon:$icon" /reference:System.Web.Extensions.dll /reference:System.Windows.Forms.dll /reference:Microsoft.VisualBasic.dll (Join-Path $PSScriptRoot 'Launcher.cs') $assembly
 if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed.' }
-$installer = Join-Path $dist "PersonalWorkHub-Setup-$version.exe"
+$installer = Join-Path $dist "LongtailWorkspace-Setup-$version.exe"
 & $nsis "/DOUT=$installer" "/DLAUNCHER=$launcher" "/DVERSION=$version" (Join-Path $PSScriptRoot 'setup.nsi')
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
 Get-FileHash -Algorithm SHA256 -LiteralPath $installer

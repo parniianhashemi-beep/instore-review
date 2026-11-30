@@ -11,7 +11,7 @@ using Microsoft.VisualBasic;
 
 internal static class Launcher
 {
-    private const string Title = "Personal Work Hub";
+    private const string Title = "Longtail Workspace";
 
     [STAThread]
     private static void Main()

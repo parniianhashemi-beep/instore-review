@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#008EFA">
-  <title>Personal Work Hub</title>
+  <title>Longtail Workspace</title>
   <link rel="icon" href="/snapp-pay.ico" sizes="any">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/contract-preview.css">
@@ -55,9 +55,9 @@
 </head>
 <body>
   <header class="hub-header" id="hub-header">
-    <a class="hub-brand" id="hub-logo-home" href="/" aria-label="Personal Work Hub home">
+    <a class="hub-brand" id="hub-logo-home" href="/" aria-label="Longtail Workspace home">
       <img class="hub-logo" src="/snapp-pay-logo-header.png" alt="SnappPay">
-      <h1 class="hub-title" id="hub-title">Personal Work Hub</h1>
+      <h1 class="hub-title" id="hub-title">Longtail Workspace</h1>
     </a>
   </header>
   <header class="task-header" id="contract-header" data-task-header="contract-review" data-task-guide="contract-guide" hidden>
@@ -299,10 +299,10 @@
         document.getElementById("hub-header").hidden = isMerchant || isContract;
         contractHeader.hidden = !isContract;
         document.title = isMerchant
-          ? "Merchant Matching · Personal Work Hub"
+          ? "Merchant Matching · Longtail Workspace"
           : isContract
-            ? "Contract Review · Personal Work Hub"
-            : "Personal Work Hub";
+            ? "Contract Review · Longtail Workspace"
+            : "Longtail Workspace";
 
         if (isContract) contract.dispatchEvent(new Event("contract-preview:open"));
         if (isMerchant && !merchantLoaded) {
