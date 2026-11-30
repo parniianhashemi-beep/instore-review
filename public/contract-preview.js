@@ -20,7 +20,7 @@
     dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran",
   });
   const filters = Object.fromEntries(Object.keys(sources).map(group => [group, { search: "", page: 1, fields: {} }]));
-  const fieldNames = { category: "دسته", city: "شهر", status: "وضعیت قرارداد", action: "اقدام", ownership: "نوع مالکیت", channel: "نوع قرارداد" };
+  const fieldNames = { category: "دسته", city: "شهر", status: "وضعیت قرارداد", action: "اقدام", ownership: "نوع مالکیت", channel: "نوع قرارداد", stage: "مرحله ورود اطلاعات", duplicateCheck: "بررسی مشابه", duplicateRating: "درجه تشابه", cleaning: "پاک‌سازی" };
   const presetKey = "contract-review-filter-presets-v1";
   function readPresets() {
     try {
@@ -285,12 +285,35 @@
       if (details) { details.open = true; details.scrollIntoView({ block: "center", behavior: "smooth" }); }
     });
   }
+  for (const button of workspace.querySelectorAll("[data-open-text], [data-open-date], [data-open-extra]")) {
+    button.addEventListener("click", () => {
+      tabButtons.find(item => item.dataset.contractTab === "filters").click();
+      const target = button.hasAttribute("data-open-extra")
+        ? get("filters").querySelector('[data-field="' + (activeGroup === "online" ? "channel" : "action") + '"]')
+        : button.hasAttribute("data-open-date")
+          ? workspace.querySelector('[data-date-filter="from"]')
+          : workspace.querySelector('[data-text-filter="' + button.dataset.openText + '"]');
+      if (target) { if (target.tagName === "DETAILS") target.open = true; target.scrollIntoView({ block: "center" }); target.focus(); }
+    });
+  }
 
   async function load(force = false) {
     clearTimeout(searchTimer);
     activeRequest?.abort();
     get("pre-transfer").hidden = true;
     for (const id of ["return-filters", "cancel-preview", "copy-preview", "confirm-transfer"]) get(id).hidden = true;
+    const dates = filters[activeGroup].dates || {};
+    if (dates.from && dates.to && dates.from > dates.to) {
+      activeRequest = undefined;
+      refresh.disabled = false;
+      loaded = false;
+      status.dataset.error = "true";
+      status.textContent = "تاریخ شروع باید قبل از تاریخ پایان یا برابر آن باشد.";
+      get("results").hidden = true;
+      get("select-all").disabled = true;
+      get("transfer-preview").disabled = true;
+      return;
+    }
     const controller = new AbortController();
     activeRequest = controller;
     const { page, search: query } = filters[activeGroup];
@@ -354,16 +377,6 @@
       if (activeGroup === button.dataset.contractGroup) return;
       activeGroup = button.dataset.contractGroup;
       updateGroup();
-      load();
-    });
-  }
-  for (const card of workspace.querySelectorAll("[data-summary-channel]")) {
-    card.addEventListener("click", () => {
-      activeGroup = "online";
-      filters.online.page = 1;
-      for (const option of channelOptions) option.checked = option.value === card.dataset.summaryChannel;
-      updateGroup();
-      tabButtons.find(button => button.dataset.contractTab === "preview").click();
       load();
     });
   }

@@ -66,9 +66,11 @@
     <ul>
       <li>گروه قرارداد را انتخاب کنید. در گروه آنلاین می‌توانید یک یا هر دو نوع قرارداد را ببینید.</li>
       <li>با شناسه، نام فروشگاه، دسته یا شهر جست‌وجو کنید. شمارهٔ ردیف مبدأ برای پیدا کردن همان نوبت بررسی در شیت است.</li>
-      <li>از فیلترها برای محدود کردن نتایج استفاده کنید و تنظیم دلخواه را با نام ذخیره کنید.</li>
+      <li>در Filters چند مقدار را انتخاب کنید. برای کنار گذاشتن مقدارها گزینهٔ «به‌جز» را بزنید. هر فیلتر فعال را می‌توانید جداگانه پاک کنید.</li>
+      <li>تنظیم فیلتر را نام‌گذاری و ذخیره کنید. هر گروه تنظیمات جداگانه دارد و می‌توانید آن‌ها را دوباره اعمال، تغییر یا حذف کنید.</li>
+      <li>در Preview ستون‌ها را مرتب کنید یا نمایش آن‌ها را تغییر دهید. علامت کنار عنوان ستون فیلتر همان ستون را باز می‌کند.</li>
       <li>ردیف‌ها را انتخاب کنید و پیش‌نمایش انتقال را ببینید. بعد از دریافت دادهٔ تازه، انتخاب ردیف‌های تغییرکرده پاک می‌شود.</li>
-      <li>«به‌روزرسانی داده‌ها» آخرین ردیف‌ها را از شیت می‌خواند. این صفحه پیش‌نمایش است.</li>
+      <li>«به‌روزرسانی داده‌ها» آخرین ردیف‌ها را از شیت می‌خواند. Reports و Upload History پس از اجرای انتقال واقعی اطلاعات خواهند داشت.</li>
     </ul>
     <form method="dialog"><button>بستن</button></form>
   </dialog>
@@ -110,8 +112,8 @@
       <article><strong id="summary-total">—</strong><b>Total Contracts</b></article>
       <article><strong id="summary-promotery">—</strong><b>Promotery</b></article>
       <article><strong id="summary-self">—</strong><b>Self Sign-up</b></article>
-      <button type="button" data-summary-channel="IN_STORE,ONLINE"><strong id="summary-online">—</strong><b>Online / Instore</b></button>
-      <button type="button" data-summary-channel="IN_STORE,ONLINE,SOCIAL"><strong id="summary-social">—</strong><b>Online / Instore / Social</b></button>
+      <article><strong id="summary-online">—</strong><b>Online / Instore</b></article>
+      <article><strong id="summary-social">—</strong><b>Online / Instore / Social</b></article>
     </div>
     <p id="contract-unexpected" class="contract-warning" role="status" hidden></p>
     <nav class="contract-tabs" aria-label="بخش‌های بررسی قرارداد">
@@ -187,15 +189,15 @@
           <table aria-labelledby="contract-table-title">
             <thead><tr>
               <th scope="col">انتخاب</th>
-              <th scope="col"><button type="button" data-sort="caseId">شناسهٔ قرارداد ↕</button></th>
-              <th scope="col"><button type="button" data-sort="brand">نام فروشگاه ↕</button></th>
-              <th scope="col"><button type="button" data-sort="englishName">نام انگلیسی ↕</button></th>
+              <th scope="col"><button type="button" data-sort="caseId">شناسهٔ قرارداد ↕</button> <button type="button" data-open-text="caseId" aria-label="فیلتر شناسه">⌄</button></th>
+              <th scope="col"><button type="button" data-sort="brand">نام فروشگاه ↕</button> <button type="button" data-open-text="brand" aria-label="فیلتر نام فارسی">⌄</button></th>
+              <th scope="col"><button type="button" data-sort="englishName">نام انگلیسی ↕</button> <button type="button" data-open-text="englishName" aria-label="فیلتر نام انگلیسی">⌄</button></th>
               <th scope="col"><button type="button" data-sort="category">دسته ↕</button> <button type="button" data-open-filter="category" aria-label="فیلتر دسته">⌄</button></th>
               <th scope="col"><button type="button" data-sort="city">شهر ↕</button> <button type="button" data-open-filter="city" aria-label="فیلتر شهر">⌄</button></th>
               <th scope="col"><button type="button" data-sort="status">وضعیت قرارداد ↕</button> <button type="button" data-open-filter="status" aria-label="فیلتر وضعیت">⌄</button></th>
-              <th scope="col" id="contract-extra-heading">اقدام</th>
-              <th scope="col"><button type="button" data-sort="createdAt">تاریخ ایجاد ↕</button></th>
-              <th scope="col"><button type="button" data-sort="referral">کد ارجاع ↕</button></th>
+              <th scope="col"><span id="contract-extra-heading">اقدام</span> <button type="button" data-open-extra aria-label="فیلتر اقدام یا نوع قرارداد">⌄</button></th>
+              <th scope="col"><button type="button" data-sort="createdAt">تاریخ ایجاد ↕</button> <button type="button" data-open-date aria-label="فیلتر تاریخ ایجاد">⌄</button></th>
+              <th scope="col"><button type="button" data-sort="referral">کد ارجاع ↕</button> <button type="button" data-open-text="referral" aria-label="فیلتر کد ارجاع">⌄</button></th>
               <th scope="col">ردیف مبدأ</th>
             </tr></thead>
             <tbody id="contract-rows"></tbody>
