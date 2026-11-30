@@ -32,11 +32,18 @@ jobs:
           & $csc /nologo /target:winexe "/reference:System.Windows.Forms.dll" "/reference:$security" "/out:$(Join-Path $stage 'Longtail.exe')" desktop\Launcher.cs
           if ($LASTEXITCODE -ne 0) { throw "Launcher compilation failed." }
           Copy-Item package.json $stage
+          Copy-Item hub.html $stage
+          Copy-Item index.html $stage
           Copy-Item desktop\setup.nsi (Join-Path $stage "setup.nsi")
           foreach ($dir in @("desktop","lib","app","public")) {
             Copy-Item $dir (Join-Path $stage $dir) -Recurse
           }
+          foreach ($name in @("hub.html","index.html")) {
+            if (-not (Test-Path (Join-Path $stage $name))) { throw "Bundle is missing $name." }
+          }
           if (Test-Path (Join-Path $stage "node_modules")) { throw "node_modules must not be packaged." }
+          & (Join-Path $stage "node.exe") (Join-Path $env:GITHUB_WORKSPACE "scripts\smoke-desktop.mjs") $stage
+          if ($LASTEXITCODE -ne 0) { throw "Desktop smoke test failed." }
       - uses: actions/upload-artifact@v4
         with:
           name: longtail-keyless

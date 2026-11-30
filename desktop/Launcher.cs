@@ -123,7 +123,9 @@ internal static class Launcher
             if (process != null) try { if (!process.HasExited) process.Kill(); } catch (Exception) { }
             return;
         }
-        string edgeArgs = "--no-proxy-server --proxy-bypass-list=127.0.0.1;localhost --app=\"http://127.0.0.1:" + port + "/\"";
+        string profile = Path.Combine(DataDir(), "edge-profile");
+        Directory.CreateDirectory(profile);
+        string edgeArgs = "--user-data-dir=\"" + profile + "\" --no-proxy-server --proxy-bypass-list=127.0.0.1;localhost --app=\"http://127.0.0.1:" + port + "/\"";
         using (Process window = Process.Start(edge, edgeArgs)) window.WaitForExit();
         if (process != null) try { if (!process.HasExited) process.Kill(); } catch (Exception) { }
     }
