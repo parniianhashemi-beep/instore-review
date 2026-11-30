@@ -67,7 +67,7 @@
       <li>گروه قرارداد را انتخاب کنید. در گروه آنلاین می‌توانید یک یا هر دو نوع قرارداد را ببینید.</li>
       <li>با شناسه، نام فروشگاه، دسته یا شهر جست‌وجو کنید. شمارهٔ ردیف مبدأ برای پیدا کردن همان نوبت بررسی در شیت است.</li>
       <li>از فیلترها برای محدود کردن نتایج استفاده کنید و تنظیم دلخواه را با نام ذخیره کنید.</li>
-      <li>ردیف‌ها را انتخاب کنید و پیش‌نمایش انتقال را ببینید. پس از دریافت دادهٔ تازه انتخاب‌ها پاک می‌شوند.</li>
+      <li>ردیف‌ها را انتخاب کنید و پیش‌نمایش انتقال را ببینید. بعد از دریافت دادهٔ تازه، انتخاب ردیف‌های تغییرکرده پاک می‌شود.</li>
       <li>«به‌روزرسانی داده‌ها» آخرین ردیف‌ها را از شیت می‌خواند. این صفحه پیش‌نمایش است.</li>
     </ul>
     <form method="dialog"><button>بستن</button></form>
@@ -141,6 +141,7 @@
         <label><input type="checkbox" value="IN_STORE,ONLINE" checked> <bdi>Online / Instore</bdi> <span>—</span></label>
         <label><input type="checkbox" value="IN_STORE,ONLINE,SOCIAL" checked> <bdi>Online / Instore / Social</bdi> <span>—</span></label>
       </fieldset>
+      <div id="contract-filter-panel">
       <div id="contract-filters" class="contract-filter-grid" aria-label="فیلتر قراردادها"></div>
       <div class="contract-filter-grid" id="contract-text-filters">
         <label>شناسه قرارداد <input type="search" data-text-filter="caseId"></label>
@@ -158,6 +159,7 @@
         <button type="button" id="contract-preset-delete">حذف</button>
         <button type="button" id="contract-filter-reset">پاک کردن فیلترها</button>
       </div>
+      </div>
 
       <p id="contract-status" class="contract-status" role="status"></p>
       <div class="contract-selection">
@@ -168,6 +170,14 @@
       </div>
       <a id="contract-sign-in" href="/merchant-matching" data-workspace="merchant-matching" hidden>ورود به برنامه</a>
       <div id="contract-results" hidden>
+        <details id="contract-column-picker"><summary>نمایش ستون‌ها</summary>
+          <label><input type="checkbox" data-column="2" checked> نام فروشگاه</label>
+          <label><input type="checkbox" data-column="3" checked> نام انگلیسی</label>
+          <label><input type="checkbox" data-column="4" checked> دسته</label>
+          <label><input type="checkbox" data-column="5" checked> شهر</label>
+          <label><input type="checkbox" data-column="6" checked> وضعیت</label>
+          <label><input type="checkbox" data-column="7" checked> اقدام / نوع</label>
+        </details>
         <div class="contract-table-wrap">
           <table aria-labelledby="contract-table-title">
             <thead><tr>
@@ -175,9 +185,9 @@
               <th scope="col"><button type="button" data-sort="caseId">شناسهٔ قرارداد ↕</button></th>
               <th scope="col"><button type="button" data-sort="brand">نام فروشگاه ↕</button></th>
               <th scope="col"><button type="button" data-sort="englishName">نام انگلیسی ↕</button></th>
-              <th scope="col"><button type="button" data-sort="category">دسته ↕</button></th>
-              <th scope="col"><button type="button" data-sort="city">شهر ↕</button></th>
-              <th scope="col"><button type="button" data-sort="status">وضعیت قرارداد ↕</button></th>
+              <th scope="col"><button type="button" data-sort="category">دسته ↕</button> <button type="button" data-open-filter="category" aria-label="فیلتر دسته">⌄</button></th>
+              <th scope="col"><button type="button" data-sort="city">شهر ↕</button> <button type="button" data-open-filter="city" aria-label="فیلتر شهر">⌄</button></th>
+              <th scope="col"><button type="button" data-sort="status">وضعیت قرارداد ↕</button> <button type="button" data-open-filter="status" aria-label="فیلتر وضعیت">⌄</button></th>
               <th scope="col" id="contract-extra-heading">اقدام</th>
               <th scope="col">ردیف مبدأ</th>
             </tr></thead>

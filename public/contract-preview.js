@@ -132,6 +132,7 @@
   let currentKeys = [];
   let currentSnapshot = null;
   let lastCount = 0;
+  let currentTab = "filters";
   function updateSelection() {
     get("selected-count").textContent = format.format(selections[activeGroup].size) + " انتخاب شده";
   }
@@ -139,10 +140,13 @@
   for (const button of tabButtons) {
     button.addEventListener("click", () => {
       const tab = button.dataset.contractTab;
+      currentTab = tab;
       for (const item of tabButtons) item.setAttribute("aria-pressed", item === button);
       get("main-panel").hidden = tab === "reports" || tab === "history";
       get("reports").hidden = tab !== "reports";
       get("history").hidden = tab !== "history";
+      get("filter-panel").hidden = tab !== "filters";
+      get("column-picker").hidden = tab !== "preview";
     });
   }
 
@@ -169,7 +173,10 @@
 
   function render(data) {
     if (currentSnapshot !== null && currentSnapshot !== data.refreshedAt) {
-      for (const selected of Object.values(selections)) selected.clear();
+      for (const [group, selected] of Object.entries(selections)) {
+        const valid = new Set(data.validSelectionKeys?.[group] || []);
+        for (const key of selected) if (!valid.has(key)) selected.delete(key);
+      }
     }
     currentSnapshot = data.refreshedAt;
     currentKeys = data.selectionKeys || [];
@@ -194,7 +201,7 @@
     get("updated").textContent = "آخرین دریافت داده‌ها " + updatedFormat.format(data.refreshedAt);
     get("rows").replaceChildren(...data.rows.map(row => {
       const tr = document.createElement("tr");
-      const key = JSON.stringify([row.sourceRow, row.caseId]);
+      const key = JSON.stringify([row.sourceRow, row.caseId, row.createdAt, row.brand, row.englishName, row.category, row.city, row.status, row.action || "", row.channel || "", row.referral, row.ownership]);
       const select = document.createElement("input");
       select.type = "checkbox";
       select.setAttribute("aria-label", "انتخاب قرارداد " + row.caseId);
@@ -210,6 +217,7 @@
       for (const value of values) tr.insertCell().append(isolated(value || "—"));
       return tr;
     }));
+    applyColumnVisibility();
     const filter = filters[activeGroup];
     filter.page = data.page;
     get("page-number").textContent = `صفحهٔ ${format.format(data.page)} از ${format.format(data.pages)}`;
@@ -217,6 +225,20 @@
     get("next").disabled = data.page >= data.pages;
     get("results").hidden = !data.count;
     status.textContent = data.count ? `${format.format(data.count)} قرارداد در این فهرست` : "با فیلتر فعلی قراردادی پیدا نشد.";
+  }
+  function applyColumnVisibility() {
+    for (const input of workspace.querySelectorAll("[data-column]")) {
+      const index = Number(input.dataset.column) + 1;
+      for (const cell of workspace.querySelectorAll("#contract-results tr > :nth-child(" + index + ")")) cell.hidden = !input.checked;
+    }
+  }
+  get("column-picker").addEventListener("change", applyColumnVisibility);
+  for (const button of workspace.querySelectorAll("[data-open-filter]")) {
+    button.addEventListener("click", () => {
+      tabButtons.find(item => item.dataset.contractTab === "filters").click();
+      const details = get("filters").querySelector('[data-field="' + button.dataset.openFilter + '"]');
+      if (details) { details.open = true; details.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    });
   }
 
   async function load(force = false) {
@@ -393,4 +415,5 @@
     if (!loaded && !activeRequest) load();
   });
   updateGroup();
+  get("column-picker").hidden = currentTab !== "preview";
 })();
