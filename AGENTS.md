@@ -12,6 +12,7 @@ Apply these guidelines throughout this project to reduce token and context usage
 - Keep development reports concise.
 - Preserve approved requirements and important implementation decisions in project documentation.
 - Never trade away security, correctness, or data integrity to reduce token or context usage.
+- Follow the application-wide design standards in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md). Preserve explicitly approved user preferences and designs.
 
 ## Completion Reports
 

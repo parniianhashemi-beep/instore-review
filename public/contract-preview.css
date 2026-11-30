@@ -67,6 +67,18 @@
 .contract-page #contract-selected-count { margin-inline-start: auto; color: #42617e; font-size: 13px; font-weight: 700; }
 .contract-page #contract-channels { margin-top: 16px; padding: 9px 12px 12px; background: #f7faff; }
 .contract-page #contract-channels label { gap: 7px; color: #345371; }
+.contract-page #contract-reports, .contract-page #contract-history { display: grid; gap: 14px; }
+.contract-page #contract-reports[hidden], .contract-page #contract-history[hidden] { display: none; }
+.contract-page #contract-reports p, .contract-page #contract-history p { color: #4b6680; line-height: 1.9; }
+.contract-page #contract-pre-transfer { padding: 16px; border: 1px solid #cfe2f3; border-radius: 10px; background: #f3f9ff; overflow-wrap: anywhere; }
+.contract-page #contract-reports > button {
+  justify-self: start; min-height: 40px; padding: 8px 14px; border: 1px solid #c9d9e9;
+  border-radius: 9px; background: #fff; color: #285272; font: inherit; font-size: 13px; font-weight: 700;
+}
+.contract-page #contract-reports > button:hover:not(:disabled) { border-color: #008efa; background: #eff8ff; }
+.contract-page #contract-history label { display: grid; gap: 7px; color: #365574; font-size: 13px; font-weight: 700; }
+.contract-page #contract-history input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #c9d9e9; border-radius: 9px; background: #f7f9fc; color: #567089; font: inherit; }
+.contract-page #contract-history input[type="date"] { direction: ltr; text-align: right; }
 @media (max-width: 600px) {
   .contract-page #contract-main-panel { padding: 16px; }
   .contract-page #contract-filter-panel { padding: 12px; }
