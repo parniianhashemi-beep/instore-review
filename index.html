@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/task-header.css">
 <title>بررسی فعال‌سازی حضوری</title>
 <style>
   :root {
@@ -56,26 +57,9 @@
   .auth-card p { color: var(--muted); }
   #google-signin { min-height: 42px; }
   #auth-message { color: var(--pink-ink); min-height: 1.5em; }
-  header { background: #fff; border-top: 4px solid var(--blue); border-bottom: 1px solid var(--line); }
-  .head-inner { width: calc(100% - 28px); margin: 0 auto; }
   .wrap { width: min(1180px, calc(100% - 28px)); margin: 0 auto; }
-  .head-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 0;
-  }
-  .brand-lockup { display: flex; align-items: center; min-width: 0; }
-  .brand-logo-frame { width: 112px; height: 72px; flex: none; background: #fff; }
-  .brand-logo { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-  .brand-title { min-width: 0; }
-  .brand-title h1 { color: var(--navy); }
   h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
   .sub { margin: 4px 0 0; color: var(--muted); max-width: 46rem; font-size: 0.86rem; }
-  .head-tools { display: flex; align-items: center; gap: 16px; direction: ltr; }
-  .head-actions { display: flex; gap: 8px; flex: none; }
-  .head-tools .head-actions { direction: rtl; }
   .wrap { padding: 12px 0 32px; }
   .cards {
     display: grid;
@@ -408,12 +392,6 @@
   }
   @media (max-width: 640px) {
     .cards, .action { display: block; }
-    .head-inner { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "tools"; align-items: center; gap: 8px; }
-    .brand-title { grid-area: title; }
-    .head-tools { grid-area: tools; justify-content: space-between; gap: 8px; width: 100%; }
-    .brand-logo-frame { width: 76px; height: 49px; }
-    .brand-title h1 { font-size: 1rem; }
-    .head-actions { flex-wrap: wrap; justify-content: flex-start; }
     .action-buttons { margin-top: 10px; }
     .field { flex-wrap: wrap; }
   }
@@ -428,24 +406,13 @@
     <p id="auth-message" role="status" aria-live="polite">در حال آماده‌کردن ورود امن…</p>
   </div>
 </section>
-<header>
-  <div class="head-inner">
-    <div class="brand-title"><h1>بررسی فعال‌سازی حضوری</h1></div>
-    <div class="head-tools">
-      <a class="brand-logo-frame" id="merchant-logo-home" href="/" aria-label="بازگشت به صفحهٔ خانه">
-        <img class="brand-logo" src="/snapp-pay-logo-header.png" alt="لوگوی اسنپ‌پی">
-      </a>
-      <div class="head-actions">
-        <button type="button" class="ghost" id="help-toggle">راهنما</button>
-        <a class="ghost" id="open-sheet" href="https://docs.google.com/spreadsheets/d/1YF81MqW8l3GKwwQCj74c8HfaBDEaN6hpOgGXgmtqA6I/edit" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">باز کردن شیت گزارش</a>
-        <a class="ghost" id="back-home" href="/" aria-label="بازگشت به صفحهٔ خانه">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5v9a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20.5v-7h6v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <span>بازگشت</span>
-        </a>
-      </div>
-    </div>
+<header class="task-header" data-task-header="merchant-matching">
+  <h1 lang="en">Merchant Matching</h1>
+  <div class="task-header-extra" data-task-header-extra dir="rtl">
+    <a class="ghost" id="open-sheet" href="https://docs.google.com/spreadsheets/d/1YF81MqW8l3GKwwQCj74c8HfaBDEaN6hpOgGXgmtqA6I/edit" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">باز کردن شیت گزارش</a>
   </div>
 </header>
+<script src="/task-header.js"></script>
 <div class="wrap">
   <div class="cards" id="cards">
     <article class="card" id="card-box-all"><p class="k">همه درخواست‌ها</p><p class="num" id="card-all" data-testid="card-all">—</p></article>
@@ -2980,7 +2947,6 @@
       }
       document.body.classList.remove("signed-out");
       document.getElementById("auth-screen").hidden = true;
-      document.getElementById("logout").hidden = false;
       await loadReport();
     } catch (err) {
       if (!document.body.classList.contains("signed-out")) {
@@ -2996,16 +2962,6 @@
       if (!document.body.classList.contains("signed-out")) maybeTour();
     }
   }
-  function navigateHome(event) {
-    if (event) event.preventDefault();
-    if (window.parent !== window) {
-      window.parent.postMessage({ type: "personal-work-hub:navigate-home" }, window.location.origin);
-      return;
-    }
-    window.location.assign("/");
-  }
-  document.getElementById("back-home").addEventListener("click", navigateHome);
-  document.getElementById("merchant-logo-home").addEventListener("click", navigateHome);
   if (!Logic) showError("منطق صفحه بارگذاری نشد.");
   else boot();
 })();

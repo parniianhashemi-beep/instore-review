@@ -7,6 +7,7 @@
   <title>Personal Work Hub</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/contract-preview.css">
+  <link rel="stylesheet" href="/task-header.css">
   <style>
     :root {
       color-scheme: light;
@@ -28,9 +29,6 @@
     .hub-brand { display: flex; align-items: center; gap: 22px; min-width: 0; text-decoration: none; }
     .hub-logo { width: 92px; height: 58px; object-fit: contain; }
     .hub-title { margin: 0; color: #143d68; font-size: clamp(21px, 2.5vw, 28px); font-weight: 800; letter-spacing: -.035em; }
-    .back-home { margin-inline-start: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 14px; border: 1px solid #cddaea; border-radius: 11px; background: #fff; color: #26384e; cursor: pointer; }
-    .back-home:hover { border-color: #a8caeb; background: #f5faff; }
-    .back-home svg { width: 18px; height: 18px; color: var(--hub-blue-dark); }
     .home-main { width: min(1060px, calc(100% - 40px)); margin: clamp(48px, 9vh, 96px) auto 80px; }
     .task-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
     .task-card { min-height: 226px; display: flex; flex-direction: column; justify-content: space-between; padding: 28px; border: 1px solid var(--hub-line); border-radius: 20px; background: #fff; box-shadow: 0 8px 28px rgba(20, 61, 104, .055); text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
@@ -46,7 +44,6 @@
       .hub-brand { gap: 12px; }
       .hub-logo { width: 68px; height: 46px; }
       .hub-title { font-size: 20px; }
-      .back-home { min-height: 38px; padding: 6px 10px; }
       .task-grid { grid-template-columns: 1fr; gap: 14px; }
       .home-main { margin-top: 32px; }
       .task-card { min-height: 196px; padding: 23px; }
@@ -60,11 +57,19 @@
       <img class="hub-logo" src="/snapp-pay-logo-header.png" alt="SnappPay">
       <h1 class="hub-title" id="hub-title">Personal Work Hub</h1>
     </a>
-    <button class="back-home" id="hub-back-home" type="button" hidden>
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5v9a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20.5v-7h6v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <span>بازگشت</span>
-    </button>
   </header>
+  <header class="task-header" id="contract-header" data-task-header="contract-review" data-task-guide="contract-guide" hidden>
+    <h1 lang="en">Contract Review</h1>
+  </header>
+  <dialog class="task-header-dialog" id="contract-guide" aria-labelledby="contract-guide-title">
+    <h2 id="contract-guide-title">راهنمای بررسی قراردادها</h2>
+    <ul>
+      <li>گروه قرارداد را انتخاب کنید. در گروه آنلاین می‌توانید یک یا هر دو نوع قرارداد را ببینید.</li>
+      <li>با شناسه، نام فروشگاه، دسته یا شهر جست‌وجو کنید. شمارهٔ ردیف مبدأ برای پیدا کردن همان نوبت بررسی در شیت است.</li>
+      <li>«به‌روزرسانی داده‌ها» آخرین ردیف‌ها را از شیت می‌خواند. این صفحه پیش‌نمایش است.</li>
+    </ul>
+    <form method="dialog"><button>بستن</button></form>
+  </dialog>
 
   <main class="home-main" id="home-workspace" hidden>
     <nav class="task-grid" aria-label="Task workspaces">
@@ -150,14 +155,14 @@
 
   <iframe class="merchant-frame" id="merchant-workspace" title="Merchant Matching workspace" hidden></iframe>
 
+  <script src="/task-header.js"></script>
   <script src="/contract-preview.js"></script>
   <script>
     (() => {
       const home = document.getElementById("home-workspace");
       const contract = document.getElementById("contract-review-workspace");
       const merchant = document.getElementById("merchant-workspace");
-      const title = document.getElementById("hub-title");
-      const back = document.getElementById("hub-back-home");
+      const contractHeader = document.getElementById("contract-header");
       let merchantLoaded = false;
 
       function routeFromPath() {
@@ -174,9 +179,8 @@
         home.hidden = isMerchant || isContract;
         contract.hidden = !isContract;
         merchant.hidden = !isMerchant;
-        document.getElementById("hub-header").hidden = isMerchant;
-        back.hidden = !isContract;
-        title.textContent = isContract ? "Contract Review" : "Personal Work Hub";
+        document.getElementById("hub-header").hidden = isMerchant || isContract;
+        contractHeader.hidden = !isContract;
         document.title = isMerchant
           ? "Merchant Matching · Personal Work Hub"
           : isContract
@@ -205,10 +209,13 @@
         event.preventDefault();
         navigate("/");
       });
-      back.addEventListener("click", () => navigate("/"));
+      contractHeader.addEventListener("task-header:home", event => {
+        event.preventDefault();
+        navigate("/");
+      });
 
       window.addEventListener("message", event => {
-        if (event.origin !== location.origin) return;
+        if (event.origin !== location.origin || event.source !== merchant.contentWindow) return;
         if (event.data && event.data.type === "personal-work-hub:navigate-home") navigate("/");
       });
       window.addEventListener("popstate", () => renderWorkspace());
