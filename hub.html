@@ -41,6 +41,13 @@
     .task-title { margin: 0; color: #16375c; font-size: clamp(25px, 3vw, 34px); line-height: 1.2; font-weight: 800; letter-spacing: -.035em; direction: ltr; text-align: left; }
     .task-description { margin: 10px 0 0; color: var(--hub-muted); font-size: 16px; line-height: 1.8; text-align: right; direction: rtl; }
     .merchant-frame { display: block; width: 100%; min-height: 100vh; height: 100vh; border: 0; background: #f7faff; }
+    .users-dialog { width: min(520px, calc(100% - 24px)); max-height: 90vh; overflow: auto; padding: 20px; }
+    .users-dialog form { display: grid; gap: 12px; }
+    .users-dialog input[type=email], .users-dialog select { width: 100%; min-height: 42px; padding: 8px; font: inherit; border: 1px solid var(--hub-line); border-radius: 9px; }
+    .users-dialog fieldset { display: grid; gap: 6px; border: 1px solid var(--hub-line); border-radius: 9px; }
+    .users-button { padding: 8px 16px; border: 1px solid var(--hub-line); border-radius: 9px; background: white; color: var(--hub-ink); cursor: pointer; }
+    .users-primary { background: var(--hub-blue-dark); color: white; }
+    .users-primary:disabled { opacity: .55; cursor: default; }
     @media (max-width: 700px) {
       .hub-header { min-height: 76px; padding-inline: 16px; gap: 12px; }
       .hub-brand { gap: 12px; }
@@ -99,6 +106,27 @@
         </div>
       </a>
     </nav>
+    <p><button id="users-open" class="users-button" type="button" hidden>مدیریت کاربران</button></p>
+    <dialog id="users-dialog" class="app-modal users-dialog" aria-labelledby="users-title">
+      <h2 id="users-title">مدیریت کاربران</h2>
+      <form id="users-form">
+        <label for="users-existing">کاربر</label>
+        <select id="users-existing" dir="ltr"><option value="">افزودن کاربر</option></select>
+        <label for="users-email">ایمیل کاری</label>
+        <input id="users-email" type="email" dir="ltr" maxlength="254" required>
+        <label><input id="users-active" type="checkbox" checked> حساب فعال</label>
+        <fieldset>
+          <legend>دسترسی‌ها</legend>
+          <label><input type="checkbox" data-permission="merchantRead"> مشاهدهٔ Merchant Matching</label>
+          <label><input type="checkbox" data-permission="merchantWrite"> ثبت نتیجه و اجرای بررسی Merchant Matching</label>
+          <label><input type="checkbox" data-permission="contractRead"> مشاهدهٔ Contract Review</label>
+          <label><input type="checkbox" data-permission="settings"> مشاهدهٔ تنظیمات ماژول‌های مجاز</label>
+        </fieldset>
+        <button class="users-button users-primary" id="users-save" type="submit" disabled>ذخیرهٔ دسترسی‌ها</button>
+      </form>
+      <p id="users-status" role="status"></p>
+      <form method="dialog"><button class="users-button">بستن</button></form>
+    </dialog>
     <p dir="ltr" style="color:var(--hub-muted);font-size:12px;text-align:left;margin-top:24px">Version __APP_VERSION__</p>
   </main>
 
@@ -274,6 +302,7 @@
 
   <script src="/task-header.js"></script>
   <script src="/contract-preview.js"></script>
+  <script src="/user-management.js"></script>
   <script>
     (() => {
       const home = document.getElementById("home-workspace");
@@ -305,6 +334,7 @@
             : "Longtail Workspace";
 
         if (isContract) contract.dispatchEvent(new Event("contract-preview:open"));
+        if (!isContract && !isMerchant) document.dispatchEvent(new Event("workhub:home"));
         if (isMerchant && !merchantLoaded) {
           merchant.src = "/merchant-matching/workspace";
           merchantLoaded = true;

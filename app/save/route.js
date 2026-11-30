@@ -8,7 +8,7 @@ const PRIVATE = { "cache-control": "private, no-store" }
 export async function POST(request) {
   const crossSite = sameSiteWrite(request)
   if (crossSite) return crossSite
-  const identity = await reviewer(request, { write: true })
+  const identity = await reviewer(request, { write: true, permission: "merchantWrite" })
   if (identity instanceof Response) return identity
   try {
     const payload = await request.json().catch(() => ({}))

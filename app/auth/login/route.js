@@ -1,4 +1,5 @@
-import { allowedEmails, createSessionCookie } from "../../../lib/session.js"
+import { createSessionCookie } from "../../../lib/session.js"
+import { userPolicy } from "../../../lib/user-access.js"
 import { sameSiteWrite } from "../../../lib/access.js"
 
 export const dynamic = "force-dynamic"
@@ -8,8 +9,7 @@ export async function POST(request) {
   if (crossSite) return crossSite
 
   const clientId = String(process.env.GOOGLE_CLIENT_ID || "").trim()
-  const allowed = allowedEmails()
-  if (!clientId || !allowed.size || String(process.env.APP_SESSION_SECRET || "").length < 32) {
+  if (!clientId || String(process.env.APP_SESSION_SECRET || "").length < 32) {
     return Response.json({ ok: false, error: "ورود روی میزبان تنظیم نشده است." }, { status: 503, headers: { "cache-control": "no-store" } })
   }
 
@@ -33,7 +33,11 @@ export async function POST(request) {
     const email = String(claims.email || "").trim().toLowerCase()
     const issuer = claims.iss === "accounts.google.com" || claims.iss === "https://accounts.google.com"
     const verified = claims.email_verified === true || claims.email_verified === "true"
-    if (!response.ok || claims.aud !== clientId || !issuer || !verified || !allowed.has(email)) {
+    const domain = (process.env.APP_ORGANIZATION_DOMAIN || "").trim().toLowerCase()
+    if (!response.ok || claims.aud !== clientId || !issuer || !verified ||
+        (domain && String(claims.hd || "").toLowerCase() !== domain) ||
+        !Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= Date.now() / 1000 ||
+        !userPolicy(email)?.active) {
       return Response.json({ ok: false, error: "این حساب Google اجازهٔ ورود به برنامه را ندارد." }, { status: 403, headers: { "cache-control": "no-store" } })
     }
     return Response.json(

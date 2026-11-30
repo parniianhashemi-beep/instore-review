@@ -8,13 +8,15 @@ export async function GET(request) {
   const session = readSession(request)
   if (!session) return Response.json({ error: "ورود لازم است." }, { status: 401, headers })
 
-  const admins = new Set(String(process.env.APP_ADMIN_EMAILS || "")
-    .split(/[\s,;]+/).map(email => email.toLowerCase()).filter(Boolean))
-  if (!admins.has(session.email)) {
+  if (!session.policy.permissions.settings) {
     return Response.json({ error: "دسترسی مدیریتی لازم است." }, { status: 403, headers })
   }
 
   const module = new URL(request.url).searchParams.get("module")
+  if ((module === "merchant-matching" && !session.policy.permissions.merchantRead) ||
+      (module === "contract-review" && !session.policy.permissions.contractRead)) {
+    return Response.json({ error: "دسترسی این ماژول لازم است." }, { status: 403, headers })
+  }
   if (module === "merchant-matching") {
     return Response.json({ settings: [
       ["مبدأ بررسی", "New Flow، online و social"],

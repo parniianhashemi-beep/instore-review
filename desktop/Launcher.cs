@@ -24,7 +24,7 @@ internal static class Launcher
             string address = File.Exists(settings) ? File.ReadAllText(settings).Trim() : "";
             if (configure || address.Length == 0)
             {
-                address = Interaction.InputBox("آدرس HTTPS برنامه روی VPN شرکت را وارد کنید.", Title, address).Trim();
+                address = Interaction.InputBox("آدرس HTTPS برنامه را وارد کنید.", Title, address).Trim();
                 if (address.Length == 0) return;
                 ParseHost(address);
                 Directory.CreateDirectory(Path.GetDirectoryName(settings));
@@ -92,7 +92,7 @@ internal static class Launcher
         }
         catch (Exception)
         {
-            Show("اتصال امن به میزبان یا بررسی نسخه انجام نشد. VPN شرکت و دسترسی به میزبان را بررسی کنید.");
+            Show("اتصال امن به برنامه یا بررسی نسخه انجام نشد. اتصال اینترنت و آدرس برنامه را بررسی کنید.");
         }
     }
 

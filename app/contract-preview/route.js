@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic"
 const headers = { "Cache-Control": "private, no-store" }
 
 export async function GET(request) {
-  const identity = await reviewer(request)
+  const identity = await reviewer(request, { permission: "contractRead" })
   if (identity instanceof Response) return identity
 
   try {
