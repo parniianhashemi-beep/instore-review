@@ -18,7 +18,8 @@
   const format = new Intl.NumberFormat("en-US");
   const summaryFormat = new Intl.NumberFormat("en-US");
   const updatedFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-latn", {
-    year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tehran",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+    hourCycle: "h23", timeZone: "Asia/Tehran",
   });
   function renderLastUpdate(timestamp) {
     const parts = Object.fromEntries(updatedFormat.formatToParts(timestamp).map(part => [part.type, part.value]));
@@ -26,17 +27,7 @@
     label.textContent = "Last update: ";
     const date = document.createElement("bdi");
     date.dir = "ltr";
-    const append = value => {
-      const segment = document.createElement("span");
-      segment.textContent = value;
-      date.append(segment);
-    };
-    append(parts.day + " ");
-    const month = document.createElement("span");
-    month.dir = "rtl";
-    month.textContent = parts.month;
-    date.append(month);
-    append(` ${parts.year}`);
+    date.textContent = `${parts.year}/${parts.month}/${parts.day}, ${parts.hour}:${parts.minute}`;
     get("updated").replaceChildren(label, date);
   }
   const filters = Object.fromEntries(Object.keys(sources).map(group => [group, { search: "", page: 1, fields: {} }]));
