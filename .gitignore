@@ -4,3 +4,7 @@ node_modules
 .next
 __pycache__
 /desktop/dist/
+/build/
+Longtail-Workspace-Setup.exe
+LongtailWorkspace-Setup*.exe
+longtail-keyless.zip

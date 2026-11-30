@@ -11,7 +11,7 @@ export async function POST(request){
   const {flow,mode,action}=body
   if(!["normal","rename"].includes(flow)||!namingModes.includes(mode)||!["preview","validate","commit"].includes(action))return json({error:"درخواست نامعتبر است."},400)
   const commit=action==="commit"
-  const identity=await reviewer(request,{write:commit,permission:commit?"merchantWrite":"merchantRead"})
+  const identity=await reviewer(request,{write:commit,permission:commit?"namingWrite":"namingRead"})
   if(identity instanceof Response)return identity
   if(commit && writing)return json({error:"ثبت دیگری در حال اجراست."},409)
   if(commit)writing=true

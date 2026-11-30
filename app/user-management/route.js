@@ -1,4 +1,4 @@
-import { readSession } from "../../lib/session.js"
+import { loadIdentity } from "../../lib/session.js"
 import { sameSiteWrite } from "../../lib/access.js"
 import { listUsers, updateUser } from "../../lib/user-access.js"
 
@@ -8,41 +8,37 @@ function json(body, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } })
 }
 
-function authorize(request) {
-  const identity = readSession(request)
-  if (!identity) return json({ error: "ابتدا با حساب Google وارد شوید." }, 401)
-  if (!identity.policy.owner) return json({ error: "دسترسی مدیریت کاربران لازم است." }, 403)
+async function authorize(request) {
+  const identity = await loadIdentity(request)
+  if (!identity) return json({ error: "ابتدا وارد شوید." }, 401)
+  if (!identity.policy.owner) return json({ error: "فقط ادمین کل می‌تواند کاربران را مدیریت کند." }, 403)
   return null
 }
 
-export function GET(request) {
-  const denied = authorize(request)
+export async function GET(request) {
+  const denied = await authorize(request)
   if (denied) return denied
-  try { return json(listUsers()) }
-  catch { return json({ error: "فهرست کاربران در دسترس نیست." }, 503) }
+  try { return json(await listUsers()) }
+  catch (error) { return json({ error: error.message || "فهرست کاربران در دسترس نیست." }, 503) }
 }
 
 export async function PUT(request) {
-  const denied = sameSiteWrite(request) || authorize(request)
+  const denied = sameSiteWrite(request) || await authorize(request)
   if (denied) return denied
   let body
   try {
     const raw = await request.text()
-    if (raw.length > 4096) return json({ error: "درخواست بیش از حد بزرگ است." }, 413)
+    if (raw.length > 8000) return json({ error: "درخواست بیش از حد بزرگ است." }, 413)
     body = JSON.parse(raw)
   } catch {
     return json({ error: "درخواست معتبر نیست." }, 400)
   }
   try {
-    const status = updateUser(body)
+    const status = await updateUser(body)
     if (status === 200) return json({ ok: true })
-    const errors = {
-      400: "ایمیل کاری یا ترکیب دسترسی‌ها را بررسی کنید.",
-      409: "دسترسی مالک از این صفحه قابل تغییر نیست.",
-      503: "محل ذخیرهٔ دسترسی‌ها روی میزبان تنظیم نشده است.",
-    }
-    return json({ error: errors[status] }, status)
-  } catch {
-    return json({ error: "ذخیرهٔ دسترسی انجام نشد." }, 503)
+    const errors = { 400: "نام کاربری، رمز یا دسترسی‌ها را بررسی کنید.", 409: "ادمین کل را نمی‌توان غیرفعال کرد." }
+    return json({ error: errors[status] || "ذخیره انجام نشد." }, status)
+  } catch (error) {
+    return json({ error: error.message || "ذخیرهٔ دسترسی انجام نشد." }, error.status || 503)
   }
 }

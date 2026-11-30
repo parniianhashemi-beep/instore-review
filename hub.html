@@ -122,7 +122,7 @@
         </div>
       </a>
 
-      <a class="task-card" href="/naming.html" data-access="merchantRead">
+      <a class="task-card" href="/naming.html" data-access="namingRead">
         <div class="task-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5h9l5 5v9H5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 5v5h5M8 14h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </div>
@@ -147,13 +147,17 @@
       <form id="users-form">
         <label for="users-existing">کاربر</label>
         <select id="users-existing" dir="ltr"><option value="">افزودن کاربر</option></select>
-        <label for="users-email">ایمیل کاری</label>
-        <input id="users-email" type="email" dir="ltr" maxlength="254" required>
+        <label for="users-username">نام کاربری</label>
+        <input id="users-username" type="text" dir="ltr" maxlength="64" required autocomplete="off">
+        <label for="users-password">رمز عبور <span id="users-password-hint"></span></label>
+        <input id="users-password" type="password" maxlength="128" autocomplete="new-password">
         <label><input id="users-active" type="checkbox" checked> حساب فعال</label>
         <fieldset>
           <legend>دسترسی‌ها</legend>
           <label><input type="checkbox" data-permission="merchantRead"> مشاهدهٔ Merchant Matching</label>
           <label><input type="checkbox" data-permission="merchantWrite"> ثبت نتیجه و اجرای بررسی Merchant Matching</label>
+          <label><input type="checkbox" data-permission="namingRead"> مشاهدهٔ Naming</label>
+          <label><input type="checkbox" data-permission="namingWrite"> ثبت نام در Naming</label>
           <label><input type="checkbox" data-permission="contractRead"> مشاهدهٔ Contract Review</label>
           <label><input type="checkbox" data-permission="settings"> مشاهدهٔ تنظیمات ماژول‌های مجاز</label>
         </fieldset>
@@ -338,6 +342,7 @@
   <script src="/task-header.js"></script>
   <script src="/contract-preview.js"></script>
   <script src="/user-management.js"></script>
+  <script src="/release-watch.js"></script>
   <script>
     (() => {
       const home = document.getElementById("home-workspace");

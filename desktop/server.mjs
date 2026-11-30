@@ -3,11 +3,10 @@ import { readFile } from "node:fs/promises"
 import { extname, join, normalize } from "node:path"
 import { fileURLToPath } from "node:url"
 
-process.env.LONGTAIL_MOCK ??= "1"
-process.env.NODE_ENV ??= "development"
-process.env.APP_SESSION_SECRET ??= "local-longtail-session-secret-32"
-process.env.CONTRACT_DUP_CHECK_SHEET_ID ??= "mock-dup"
-process.env.CONTRACT_PENDING_SHEET_ID ??= "mock-pending"
+if (process.env.LONGTAIL_MOCK === "1") {
+  process.env.CONTRACT_DUP_CHECK_SHEET_ID ??= "mock-dup"
+  process.env.CONTRACT_PENDING_SHEET_ID ??= "mock-pending"
+}
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const port = Number(process.env.PORT || 4173)
@@ -57,6 +56,16 @@ const server = createServer(async (req, res) => {
     if (workspace[0] === "merchant-matching" || workspace[0] === "contract-review") {
       const mod = await import("../app/[...workspace]/route.js")
       return send(res, await mod.GET(request, { params: { workspace } }))
+    }
+    if (req.method === "GET" && (url.pathname === "/naming.html" || url.pathname === "/naming")) {
+      const { loadIdentity } = await import("../lib/session.js")
+      const identity = await loadIdentity(request)
+      if (!identity?.policy?.permissions?.namingRead) {
+        const status = identity ? 403 : 401
+        res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" })
+        return res.end("به این بخش دسترسی نداری.")
+      }
+      url.pathname = "/naming.html"
     }
     const handler = routes.get(`${req.method} ${url.pathname}`)
     if (handler) {

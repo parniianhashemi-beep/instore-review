@@ -1,11 +1,11 @@
-import { readSession } from "../../lib/session.js"
+import { loadIdentity } from "../../lib/session.js"
 
 export const dynamic = "force-dynamic"
 
 const headers = { "Cache-Control": "private, no-store" }
 
 export async function GET(request) {
-  const session = readSession(request)
+  const session = await loadIdentity(request)
   if (!session) return Response.json({ error: "ورود لازم است." }, { status: 401, headers })
 
   if (!session.policy.permissions.settings) {
@@ -14,6 +14,7 @@ export async function GET(request) {
 
   const module = new URL(request.url).searchParams.get("module")
   if ((module === "merchant-matching" && !session.policy.permissions.merchantRead) ||
+      (module === "naming" && !session.policy.permissions.namingRead) ||
       (module === "contract-review" && !session.policy.permissions.contractRead)) {
     return Response.json({ error: "دسترسی این ماژول لازم است." }, { status: 403, headers })
   }

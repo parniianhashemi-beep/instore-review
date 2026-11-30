@@ -2,28 +2,44 @@ name: Windows installer
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    branches: ["cursor/longtail-workspace-desktop-53a7"]
 jobs:
-  installer:
-    runs-on: windows-latest
+  test:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Bundle Node and compile the shell
+      - run: node scripts/test-naming.mjs specs/Naming_Final_V6.txt
+      - run: node scripts/test-access.mjs
+  keyless:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build keyless bundle
         shell: pwsh
         run: |
-          $zip = "$env:RUNNER_TEMP\node.zip"
-          Invoke-WebRequest "https://nodejs.org/dist/v20.18.1/node-v20.18.1-win-x64.zip" -OutFile $zip
-          Expand-Archive $zip "$env:RUNNER_TEMP\node"
-          New-Item -ItemType Directory desktop\dist | Out-Null
-          Copy-Item "$env:RUNNER_TEMP\node\node-v20.18.1-win-x64\node.exe" desktop\dist\node.exe
-          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $csc /nologo /target:winexe "/out:desktop\dist\Longtail.exe" /reference:System.Windows.Forms.dll desktop\Launcher.cs
-          choco install nsis -y
-          & "$env:ProgramFiles\NSIS\makensis.exe" "/DOUT=desktop\dist\LongtailWorkspace-Setup.exe" "/DLAUNCHER=desktop\dist\Longtail.exe" "/DVERSION=0.2.0" desktop\setup.nsi
+          $ErrorActionPreference = "Stop"
+          $stage = Join-Path $env:RUNNER_TEMP "longtail-stage"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          $nodeZip = Join-Path $env:RUNNER_TEMP "node.zip"
+          Invoke-WebRequest "https://nodejs.org/dist/v20.18.1/node-v20.18.1-win-x64.zip" -OutFile $nodeZip
+          Expand-Archive $nodeZip (Join-Path $env:RUNNER_TEMP "node")
+          Copy-Item (Join-Path $env:RUNNER_TEMP "node\node-v20.18.1-win-x64\node.exe") (Join-Path $stage "node.exe")
+          $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          $security = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\System.Security.dll"
+          & $csc /nologo /target:winexe "/reference:System.Windows.Forms.dll" "/reference:$security" "/out:$(Join-Path $stage 'Longtail.exe')" desktop\Launcher.cs
+          if ($LASTEXITCODE -ne 0) { throw "Launcher compilation failed." }
+          Copy-Item package.json $stage
+          Copy-Item desktop\setup.nsi (Join-Path $stage "setup.nsi")
+          foreach ($dir in @("desktop","lib","app","public")) {
+            Copy-Item $dir (Join-Path $stage $dir) -Recurse
+          }
+          $zip = Join-Path $env:GITHUB_WORKSPACE "longtail-keyless.zip"
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip
       - uses: actions/upload-artifact@v4
         with:
-          name: longtail-windows
-          path: desktop/dist/*
+          name: longtail-keyless
+          path: longtail-keyless.zip
+          if-no-files-found: error
