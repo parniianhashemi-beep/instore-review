@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#008EFA">
   <title>Personal Work Hub</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/contract-preview.css">
   <style>
     :root {
       color-scheme: light;
@@ -39,9 +40,6 @@
     .task-copy { margin-top: 25px; }
     .task-title { margin: 0; color: #16375c; font-size: clamp(25px, 3vw, 34px); line-height: 1.2; font-weight: 800; letter-spacing: -.035em; direction: ltr; text-align: left; }
     .task-description { margin: 10px 0 0; color: var(--hub-muted); font-size: 16px; line-height: 1.8; text-align: right; direction: rtl; }
-    .contract-page { width: min(1060px, calc(100% - 40px)); min-height: 240px; margin: 48px auto; padding: 36px; border: 1px solid var(--hub-line); border-radius: 18px; background: #fff; box-shadow: 0 8px 28px rgba(20, 61, 104, .045); }
-    .contract-page h2 { margin: 0; color: #16375c; font-size: 28px; direction: ltr; text-align: left; }
-    .contract-page p { margin: 12px 0 0; color: var(--hub-muted); font-size: 16px; text-align: right; }
     .merchant-frame { display: block; width: 100%; min-height: 100vh; height: 100vh; border: 0; background: #f7faff; }
     @media (max-width: 700px) {
       .hub-header { min-height: 76px; padding-inline: 16px; gap: 12px; }
@@ -52,7 +50,6 @@
       .task-grid { grid-template-columns: 1fr; gap: 14px; }
       .home-main { margin-top: 32px; }
       .task-card { min-height: 196px; padding: 23px; }
-      .contract-page { margin: 24px auto; padding: 24px; }
     }
     @media (prefers-reduced-motion: reduce) { .task-card { transition: none; } }
   </style>
@@ -94,12 +91,66 @@
   </main>
 
   <main class="contract-page" id="contract-review-workspace" hidden>
-    <h2>Contract Review</h2>
-    <p lang="fa" dir="rtl">بررسی، دسته‌بندی و تخصیص قراردادها</p>
+    <div class="contract-top">
+      <div>
+        <h2>پیش‌نمایش قراردادها</h2>
+        <p id="contract-updated">داده‌ها از شیت‌های مبدأ خوانده می‌شوند.</p>
+      </div>
+      <button id="contract-refresh" class="contract-refresh" type="button">به‌روزرسانی داده‌ها</button>
+    </div>
+
+    <nav class="contract-groups" aria-label="گروه قرارداد">
+      <button type="button" data-contract-group="promotery" aria-pressed="true"><bdi>Promotery</bdi><strong>—</strong></button>
+      <button type="button" data-contract-group="self-signup" aria-pressed="false"><bdi>Self Sign-up</bdi><strong>—</strong></button>
+      <button type="button" data-contract-group="online" aria-pressed="false"><bdi>Online / Instore</bdi><strong>—</strong></button>
+    </nav>
+
+    <section class="contract-panel" aria-labelledby="contract-table-title">
+      <div class="contract-controls">
+        <div>
+          <h3 id="contract-table-title">قراردادهای واجد شرایط</h3>
+          <p id="contract-sheets"></p>
+        </div>
+        <label for="contract-search">جست‌وجو
+          <input id="contract-search" type="search" maxlength="100" placeholder="شناسه، نام، دسته یا شهر">
+        </label>
+      </div>
+      <fieldset id="contract-channels" hidden>
+        <legend>نوع قرارداد</legend>
+        <label><input type="checkbox" value="IN_STORE,ONLINE" checked> <bdi>Online / Instore</bdi> <span>—</span></label>
+        <label><input type="checkbox" value="IN_STORE,ONLINE,SOCIAL" checked> <bdi>Online / Instore / Social</bdi> <span>—</span></label>
+      </fieldset>
+
+      <p id="contract-status" class="contract-status" role="status"></p>
+      <a id="contract-sign-in" href="/merchant-matching" data-workspace="merchant-matching" hidden>ورود به برنامه</a>
+      <div id="contract-results" hidden>
+        <div class="contract-table-wrap">
+          <table aria-labelledby="contract-table-title">
+            <thead><tr>
+              <th scope="col">شناسهٔ قرارداد</th>
+              <th scope="col">نام فروشگاه</th>
+              <th scope="col">نام انگلیسی</th>
+              <th scope="col">دسته</th>
+              <th scope="col">شهر</th>
+              <th scope="col">وضعیت قرارداد</th>
+              <th scope="col" id="contract-extra-heading">اقدام</th>
+              <th scope="col">ردیف مبدأ</th>
+            </tr></thead>
+            <tbody id="contract-rows"></tbody>
+          </table>
+        </div>
+        <div class="contract-pagination">
+          <button id="contract-prev" type="button">صفحهٔ قبل</button>
+          <span id="contract-page-number"></span>
+          <button id="contract-next" type="button">صفحهٔ بعد</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <iframe class="merchant-frame" id="merchant-workspace" title="Merchant Matching workspace" hidden></iframe>
 
+  <script src="/contract-preview.js"></script>
   <script>
     (() => {
       const home = document.getElementById("home-workspace");
@@ -132,6 +183,7 @@
             ? "Contract Review · Personal Work Hub"
             : "Personal Work Hub";
 
+        if (isContract) contract.dispatchEvent(new Event("contract-preview:open"));
         if (isMerchant && !merchantLoaded) {
           merchant.src = "/merchant-matching/workspace";
           merchantLoaded = true;
