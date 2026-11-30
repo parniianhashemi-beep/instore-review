@@ -8,4 +8,14 @@ A secure distributed release may use the owner's laptop as the host while it is 
 
 The VPN HTTPS proxy scaffold in `scripts/vpn-https-proxy.cjs` binds only to an explicitly configured IP address and forwards to the loopback server. It needs a trusted certificate and an authorized hostname. It is not sufficient to deploy the application: authentication and authorization need to be completed and verified first. Do not expose the development server to the network.
 
-Installer packaging, permission enforcement, user administration, shared session handling, updates and rollback remain pending these architectural prerequisites. Version 0.1.0 identifies the current application baseline; it is not a Windows release.
+The Windows installer runs per user, adds desktop and Start menu shortcuts, and opens the hosted app in an Edge app window. It uses the hostname saved by the user. Shortcuts can be removed through Windows Settings. Reinstalling keeps the saved hostname.
+
+To publish a Windows release:
+
+1. Update the version in package.json and package-lock.json and run `npm.cmd run build:windows` from PowerShell with NSIS available on the build machine. The executable is created in `desktop/dist`.
+2. Upload that version's installer to the approved Google Drive folder and grant access to authorized coworkers. Copy the file ID from its sharing link.
+3. Build and run the same version of the app on the VPN host. Set `WINDOWS_RELEASE_VERSION` to that version and `WINDOWS_RELEASE_DRIVE_FILE_ID` to the uploaded file's ID in the host environment, then restart the host. Keep the previous installer in Drive for rollback. Roll back the host and its release configuration together if needed.
+
+At launch, an older client displays the newer version and opens the corresponding Google Drive file page if the user chooses to download. The app window opens once client and host versions agree. Each published version needs a corresponding installer and Drive file. The installer does not contain Sheets credentials or internal data, and the release endpoint serves only a version and optional Drive link.
+
+The installer is unsigned. The approved Drive folder, VPN hostname, trusted certificate and Google sign-in configuration are needed to verify the full coworker workflow. User administration and individual permissions remain pending.
