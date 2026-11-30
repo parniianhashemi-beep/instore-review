@@ -1,0 +1,10 @@
+.git
+.env*
+**/.env*
+node_modules
+.next
+desktop
+service-account.json
+**/service-account.json
+**/*.key
+**/*.pem

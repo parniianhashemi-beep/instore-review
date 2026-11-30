@@ -8,11 +8,13 @@ A distributed release needs an approved HTTPS host reachable over ordinary inter
 
 Use the production application behind the approved HTTPS host to test coworker access. The local development setup serves only local verification.
 
-The Windows installer runs per user, adds desktop and Start menu shortcuts, and opens the hosted app in an Edge app window. It uses the hostname saved by the user. Shortcuts can be removed through Windows Settings. Reinstalling keeps the saved hostname.
+The Windows installer runs per user, adds desktop and Start menu shortcuts, and opens the hosted app in an Edge app window. The HTTPS origin is built into the launcher, so coworkers can start from the shortcut without configuring an address. Upgrades replace the earlier shortcuts and ignore the old saved host.
+
+The root Dockerfile prepares a single production instance. Mount durable storage writable by the container's `node` user at `/data` and put the service behind the host's HTTPS endpoint. Configure the Google OAuth client for that origin and set `GOOGLE_CLIENT_ID`, `APP_SESSION_SECRET`, `APP_ADMIN_EMAILS`, the Sheets configuration, and the release settings on the host. Use its private environment or secrets storage for the Google service account. The Docker image and installer need no credentials at build time.
 
 To publish a Windows release:
 
-1. Update the version in package.json and package-lock.json and run `npm.cmd run build:windows` from PowerShell with NSIS available on the build machine. The executable is created in `desktop/dist`.
+1. Update the version in package.json and package-lock.json. Set `LONGTAIL_APP_ORIGIN` to the deployed HTTPS origin and run `npm.cmd run build:windows` from PowerShell with NSIS available on the build machine. The executable is created in `desktop/dist`.
 2. Upload that version's installer to the approved Google Drive folder and grant access to authorized coworkers. Copy the file ID from its sharing link.
 3. Build and run the same version of the app on the HTTPS host. Set `WINDOWS_RELEASE_VERSION` to that version and `WINDOWS_RELEASE_DRIVE_FILE_ID` to the uploaded file's ID in the host environment, then restart the host. Keep the previous installer in Drive for rollback. Roll back the host and its release configuration together if needed.
 

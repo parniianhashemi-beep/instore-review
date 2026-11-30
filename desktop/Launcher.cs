@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
-using Microsoft.VisualBasic;
 
 internal static class Launcher
 {
@@ -16,23 +15,9 @@ internal static class Launcher
     [STAThread]
     private static void Main()
     {
-        string settings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Personal Work Hub", "settings", "host.txt");
         try
         {
-            bool configure = Array.IndexOf(Environment.GetCommandLineArgs(), "--configure") >= 0;
-            string address = File.Exists(settings) ? File.ReadAllText(settings).Trim() : "";
-            if (configure || address.Length == 0)
-            {
-                address = Interaction.InputBox("آدرس HTTPS برنامه را وارد کنید.", Title, address).Trim();
-                if (address.Length == 0) return;
-                ParseHost(address);
-                Directory.CreateDirectory(Path.GetDirectoryName(settings));
-                File.WriteAllText(settings, address);
-                if (configure) return;
-            }
-
-            Uri host = ParseHost(address);
+            var host = new Uri(ReleaseConfig.AppOrigin, UriKind.Absolute);
             Version installed = Assembly.GetExecutingAssembly().GetName().Version;
             var request = (HttpWebRequest)WebRequest.Create(new Uri(host, "/desktop-release"));
             request.AllowAutoRedirect = false;
@@ -86,24 +71,10 @@ internal static class Launcher
             }
             Process.Start(edge, "--app=\"" + host.AbsoluteUri + "\"");
         }
-        catch (ArgumentException)
-        {
-            Show("آدرس باید با https:// شروع شود و فقط نام میزبان و در صورت نیاز پورت را داشته باشد.");
-        }
         catch (Exception)
         {
-            Show("اتصال امن به برنامه یا بررسی نسخه انجام نشد. اتصال اینترنت و آدرس برنامه را بررسی کنید.");
+            Show("ارتباط با برنامه برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");
         }
-    }
-
-    private static Uri ParseHost(string value)
-    {
-        Uri host;
-        if (!Uri.TryCreate(value, UriKind.Absolute, out host) || host.Scheme != Uri.UriSchemeHttps ||
-            host.HostNameType != UriHostNameType.Dns || host.AbsolutePath != "/" ||
-            host.UserInfo.Length != 0 || host.Query.Length != 0 || host.Fragment.Length != 0)
-            throw new ArgumentException();
-        return host;
     }
 
     private static void Show(string message)

@@ -28,7 +28,7 @@ Section
   CreateDirectory "$SMPROGRAMS\${AppName}"
   CreateShortcut "$DESKTOP\${AppName}.lnk" "$INSTDIR\Launcher.exe" "" "$INSTDIR\snapp-pay.ico"
   CreateShortcut "$SMPROGRAMS\${AppName}\${AppName}.lnk" "$INSTDIR\Launcher.exe" "" "$INSTDIR\snapp-pay.ico"
-  CreateShortcut "$SMPROGRAMS\${AppName}\Server Settings.lnk" "$INSTDIR\Launcher.exe" "--configure" "$INSTDIR\snapp-pay.ico"
+  Delete "$SMPROGRAMS\${AppName}\Server Settings.lnk"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PersonalWorkHub" "DisplayName" "${AppName}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PersonalWorkHub" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PersonalWorkHub" "DisplayIcon" "$INSTDIR\snapp-pay.ico"
