@@ -48,6 +48,15 @@ async function send(res, response) {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://127.0.0.1:${port}`)
+    if (url.pathname === "/healthz") {
+      res.writeHead(200, {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Longtail-Workspace": "1",
+      })
+      res.end("ok")
+      return
+    }
     const chunks = []
     for await (const chunk of req) chunks.push(chunk)
     const body = Buffer.concat(chunks)

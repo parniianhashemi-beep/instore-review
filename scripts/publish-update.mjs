@@ -14,7 +14,7 @@ const installer = resolve(arg("--installer"))
 const version = arg("--version") || JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version
 const folder = arg("--folder") || process.env.LONGTAIL_DRIVE_FOLDER_ID || driveUpdateFolderId()
 if (!keyPath || !installer) {
-  console.error("Usage: node scripts/publish-update.mjs --key /path/service-account.json --installer ./Longtail-Workspace-Setup.exe [--version 0.2.0] [--folder FOLDER_ID]")
+  console.error("Usage: node scripts/publish-update.mjs --key /path/service-account.json --installer ./Longtail-Workspace-Setup.exe [--version 0.2.1] [--folder FOLDER_ID]")
   process.exit(2)
 }
 const account = JSON.parse(readFileSync(keyPath, "utf8"))

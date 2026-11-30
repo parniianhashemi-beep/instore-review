@@ -49,10 +49,10 @@ node scripts/package-with-key.mjs \
 node scripts/publish-update.mjs \
   --key /secure/service-account.json \
   --installer "$HOME/Longtail-Workspace-Setup.exe" \
-  --version 0.2.0
+  --version 0.2.1
 ```
 
-این دستور `LongtailWorkspace-Setup-0.2.0.exe` و `manifest.json` را در پوشهٔ `10nDuSXs-cMWhvsSHBPWvzszZwnB0V9Qn` می‌گذارد. اگر Drive API هنوز ۴۰۳ بدهد، همین دستور خطا را چاپ می‌کند و چیزی آپلود نمی‌شود. برنامهٔ نصب‌شده در همان حالت بدون پیام و بدون توقف ادامه می‌دهد.
+این دستور `LongtailWorkspace-Setup-0.2.1.exe` و `manifest.json` را در پوشهٔ `10nDuSXs-cMWhvsSHBPWvzszZwnB0V9Qn` می‌گذارد. اگر Drive API هنوز ۴۰۳ بدهد، همین دستور خطا را چاپ می‌کند و چیزی آپلود نمی‌شود. برنامهٔ نصب‌شده در همان حالت بدون پیام و بدون توقف ادامه می‌دهد.
 
 ## ریسک کلید
 
