@@ -124,6 +124,27 @@
       container.append(details);
     }
   }
+  function renderActiveFilters() {
+    const container = get("active-filters");
+    container.replaceChildren();
+    const filter = filters[activeGroup];
+    for (const [field, values] of Object.entries(filter.fields)) {
+      if (!values.length) continue;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = (fieldNames[field] || field) + " " + (filter.modes?.[field] === "exclude" ? "به‌جز " : "شامل ") + values.map(value => value || "خالی").join("، ") + " ×";
+      chip.addEventListener("click", () => { delete filter.fields[field]; filter.page = 1; load(); });
+      container.append(chip);
+    }
+    for (const [field, value] of Object.entries(filter.texts || {})) {
+      if (!value) continue;
+      const names = { caseId: "شناسه", brand: "نام فارسی", englishName: "نام انگلیسی", referral: "کد ارجاع" };
+      const chip = document.createElement("button"); chip.type = "button";
+      chip.textContent = names[field] + ": " + value + " ×";
+      chip.addEventListener("click", () => { delete filter.texts[field]; updateGroup(); filter.page = 1; load(); });
+      container.append(chip);
+    }
+  }
   let activeGroup = "promotery";
   let activeRequest;
   let searchTimer;
@@ -153,6 +174,11 @@
   function updateGroup() {
     const [source, destination] = sources[activeGroup];
     get("sheets").replaceChildren("مبدأ ", isolated(source), " · مقصد انتقال ", isolated(destination));
+    get("required-rules").textContent = activeGroup === "online"
+      ? "شرط اصلی: قراردادهای بررسی‌نشدهٔ آنلاین و حضوری."
+      : activeGroup === "promotery"
+        ? "شرط اصلی: PENDING، INDIVIDUAL و کد ارجاع شش‌رقمی."
+        : "شرط اصلی: PENDING، INDIVIDUAL و کد ارجاع غیر شش‌رقمی؛ موارد کنسل شود کنار گذاشته می‌شوند.";
     get("channels").hidden = activeGroup !== "online";
     get("extra-heading").textContent = activeGroup === "online" ? "نوع قرارداد" : "اقدام";
     search.value = filters[activeGroup].search;
@@ -183,6 +209,7 @@
     lastCount = data.count;
     updateSelection();
     renderFilters(data.options || {});
+    renderActiveFilters();
     const total = data.counts.promotery + data.counts["self-signup"] + data.counts.online;
     for (const [id, value] of Object.entries({
       total, promotery: data.counts.promotery, self: data.counts["self-signup"],
@@ -213,7 +240,7 @@
       });
       tr.insertCell().append(select);
       const values = [row.caseId, row.brand, row.englishName, row.category, row.city, row.status,
-        channelLabels[row.channel] || row.action, format.format(row.sourceRow)];
+        channelLabels[row.channel] || row.action, row.createdAt, row.referral, format.format(row.sourceRow)];
       for (const value of values) tr.insertCell().append(isolated(value || "—"));
       return tr;
     }));
@@ -267,6 +294,8 @@
     status.textContent = "در حال دریافت قراردادها…";
     status.dataset.error = "false";
     get("results").hidden = true;
+    get("select-all").disabled = true;
+    get("transfer-preview").disabled = true;
     get("sign-in").hidden = true;
     try {
       const response = await fetch("/contract-preview?" + params, { signal: controller.signal });
@@ -289,6 +318,8 @@
       if (activeRequest === controller) {
         activeRequest = undefined;
         refresh.disabled = false;
+        get("select-all").disabled = !loaded;
+        get("transfer-preview").disabled = !loaded;
       }
     }
   }

@@ -141,6 +141,8 @@
         <label><input type="checkbox" value="IN_STORE,ONLINE" checked> <bdi>Online / Instore</bdi> <span>—</span></label>
         <label><input type="checkbox" value="IN_STORE,ONLINE,SOCIAL" checked> <bdi>Online / Instore / Social</bdi> <span>—</span></label>
       </fieldset>
+      <p id="contract-required-rules" class="contract-rules"></p>
+      <div id="contract-active-filters" class="contract-active-filters" aria-label="فیلترهای فعال"></div>
       <div id="contract-filter-panel">
       <div id="contract-filters" class="contract-filter-grid" aria-label="فیلتر قراردادها"></div>
       <div class="contract-filter-grid" id="contract-text-filters">
@@ -189,6 +191,8 @@
               <th scope="col"><button type="button" data-sort="city">شهر ↕</button> <button type="button" data-open-filter="city" aria-label="فیلتر شهر">⌄</button></th>
               <th scope="col"><button type="button" data-sort="status">وضعیت قرارداد ↕</button> <button type="button" data-open-filter="status" aria-label="فیلتر وضعیت">⌄</button></th>
               <th scope="col" id="contract-extra-heading">اقدام</th>
+              <th scope="col"><button type="button" data-sort="createdAt">تاریخ ایجاد ↕</button></th>
+              <th scope="col"><button type="button" data-sort="referral">کد ارجاع ↕</button></th>
               <th scope="col">ردیف مبدأ</th>
             </tr></thead>
             <tbody id="contract-rows"></tbody>
@@ -208,10 +212,19 @@
       <button type="button" id="contract-cancel-preview" hidden>لغو</button>
       <button type="button" id="contract-confirm-transfer" disabled hidden>تأیید انتقال</button>
       <p>هنوز انتقالی انجام نشده و گزارشی وجود ندارد.</p>
+      <div class="contract-table-wrap"><table><thead><tr><th>شناسه عملیات</th><th>نوع قرارداد</th><th>اپراتور</th><th>تاریخ و مدت</th><th>مقصد</th><th>انتخاب‌شده</th><th>انتقال‌یافته</th><th>ردشده</th><th>ناموفق</th><th>وضعیت</th></tr></thead><tbody></tbody></table></div>
     </section>
     <section class="contract-panel" id="contract-history" hidden>
       <h3>تاریخچهٔ انتقال</h3>
+      <div class="contract-filter-grid">
+        <label>از تاریخ <input type="date" aria-label="تاریخ شروع تاریخچه" disabled></label>
+        <label>تا تاریخ <input type="date" aria-label="تاریخ پایان تاریخچه" disabled></label>
+        <label>نوع قرارداد <input type="search" aria-label="نوع قرارداد تاریخچه" disabled></label>
+        <label>اپراتور <input type="search" aria-label="اپراتور تاریخچه" disabled></label>
+        <label>وضعیت <input type="search" aria-label="وضعیت تاریخچه" disabled></label>
+      </div>
       <p>هنوز انتقالی ثبت نشده است.</p>
+      <div class="contract-table-wrap"><table><thead><tr><th>تاریخ</th><th>شناسه عملیات</th><th>اپراتور</th><th>نوع قرارداد</th><th>مقصد</th><th>انتخاب‌شده</th><th>انتقال‌یافته</th><th>ردشده</th><th>ناموفق</th><th>وضعیت</th><th>جزئیات</th></tr></thead><tbody></tbody></table></div>
     </section>
   </main>
 
