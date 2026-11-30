@@ -19,11 +19,132 @@
   const updatedFormat = new Intl.DateTimeFormat("fa-IR", {
     dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran",
   });
-  const filters = Object.fromEntries(Object.keys(sources).map(group => [group, { search: "", page: 1 }]));
+  const filters = Object.fromEntries(Object.keys(sources).map(group => [group, { search: "", page: 1, fields: {} }]));
+  const fieldNames = { category: "دسته", city: "شهر", status: "وضعیت قرارداد", action: "اقدام", ownership: "نوع مالکیت", channel: "نوع قرارداد" };
+  const presetKey = "contract-review-filter-presets-v1";
+  function readPresets() {
+    try { return JSON.parse(localStorage.getItem(presetKey) || "{}"); } catch { return {}; }
+  }
+  function refreshPresets() {
+    const select = get("preset-list");
+    select.replaceChildren();
+    for (const name of Object.keys(readPresets()[activeGroup] || {})) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.append(option);
+    }
+  }
+  function renderFilters(options) {
+    const container = get("filters");
+    const openFields = new Set([...container.querySelectorAll("details[open]")].map(details => details.dataset.field));
+    container.replaceChildren();
+    for (const [field, label] of Object.entries(fieldNames)) {
+      if (field === "action" && activeGroup === "online") continue;
+      if (field === "channel" && activeGroup !== "online") continue;
+      const details = document.createElement("details");
+      details.dataset.field = field;
+      details.open = openFields.has(field);
+      const summary = document.createElement("summary");
+      const selected = filters[activeGroup].fields[field] || [];
+      summary.textContent = label + (selected.length ? " (" + format.format(selected.length) + ")" : "");
+      details.append(summary);
+      const input = document.createElement("input");
+      input.type = "search";
+      input.placeholder = "جست‌وجو در گزینه‌ها";
+      details.append(input);
+      const mode = document.createElement("select");
+      for (const [value, title] of [["include", "شامل"], ["exclude", "به‌جز"]]) {
+        const option = document.createElement("option");
+        option.value = value; option.textContent = title; mode.append(option);
+      }
+      mode.value = filters[activeGroup].modes?.[field] || "include";
+      mode.addEventListener("change", () => {
+        filters[activeGroup].modes ||= {};
+        filters[activeGroup].modes[field] = mode.value;
+        filters[activeGroup].page = 1;
+        load();
+      });
+      details.append(mode);
+      const order = document.createElement("select");
+      order.setAttribute("aria-label", "ترتیب گزینه‌های " + label);
+      for (const [value, title] of [["name", "ترتیب الفبایی"], ["count", "بیشترین تعداد"]]) {
+        const option = document.createElement("option"); option.value = value; option.textContent = title; order.append(option);
+      }
+      details.append(order);
+      const selectAll = document.createElement("button");
+      selectAll.type = "button";
+      selectAll.textContent = "انتخاب همه";
+      selectAll.addEventListener("click", () => {
+        filters[activeGroup].fields[field] = (options[field] || []).map(item => item.value);
+        filters[activeGroup].page = 1;
+        load();
+      });
+      details.append(selectAll);
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.textContent = "پاک کردن";
+      clear.addEventListener("click", () => {
+        delete filters[activeGroup].fields[field];
+        filters[activeGroup].page = 1;
+        load();
+      });
+      details.append(clear);
+      const list = document.createElement("div");
+      list.className = "contract-filter-options";
+      const entries = [];
+      for (const item of (options[field] || []).sort((a, b) => a.value.localeCompare(b.value, "fa"))) {
+        const labelElement = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = selected.includes(item.value);
+        checkbox.addEventListener("change", () => {
+          const values = new Set(filters[activeGroup].fields[field] || []);
+          if (checkbox.checked) values.add(item.value); else values.delete(item.value);
+          filters[activeGroup].fields[field] = [...values];
+          filters[activeGroup].page = 1;
+          load();
+        });
+        const text = document.createElement("span");
+        text.textContent = (item.value || "خالی") + " (" + format.format(item.count) + ")";
+        labelElement.append(checkbox, text);
+        list.append(labelElement);
+        entries.push({ element: labelElement, value: item.value, count: item.count });
+      }
+      order.addEventListener("change", () => {
+        entries.sort((a, b) => order.value === "count"
+          ? b.count - a.count || a.value.localeCompare(b.value, "fa")
+          : a.value.localeCompare(b.value, "fa"));
+        for (const entry of entries) list.append(entry.element);
+      });
+      input.addEventListener("input", () => {
+        for (const item of list.children) item.hidden = !item.textContent.toLowerCase().includes(input.value.toLowerCase());
+      });
+      details.append(list);
+      container.append(details);
+    }
+  }
   let activeGroup = "promotery";
   let activeRequest;
   let searchTimer;
   let loaded = false;
+  const selections = Object.fromEntries(Object.keys(sources).map(group => [group, new Set()]));
+  let currentKeys = [];
+  let currentSnapshot = null;
+  let lastCount = 0;
+  function updateSelection() {
+    get("selected-count").textContent = format.format(selections[activeGroup].size) + " انتخاب شده";
+  }
+  const tabButtons = [...workspace.querySelectorAll("[data-contract-tab]")];
+  for (const button of tabButtons) {
+    button.addEventListener("click", () => {
+      const tab = button.dataset.contractTab;
+      for (const item of tabButtons) item.setAttribute("aria-pressed", item === button);
+      get("main-panel").hidden = tab === "reports" || tab === "history";
+      get("reports").hidden = tab !== "reports";
+      get("history").hidden = tab !== "history";
+    });
+  }
 
   function updateGroup() {
     const [source, destination] = sources[activeGroup];
@@ -31,6 +152,10 @@
     get("channels").hidden = activeGroup !== "online";
     get("extra-heading").textContent = activeGroup === "online" ? "نوع قرارداد" : "اقدام";
     search.value = filters[activeGroup].search;
+    for (const input of workspace.querySelectorAll("[data-text-filter]")) input.value = filters[activeGroup].texts?.[input.dataset.textFilter] || "";
+    for (const input of workspace.querySelectorAll("[data-date-filter]")) input.value = filters[activeGroup].dates?.[input.dataset.dateFilter] || "";
+    refreshPresets();
+    updateSelection();
     for (const button of buttons) {
       button.setAttribute("aria-pressed", button.dataset.contractGroup === activeGroup);
     }
@@ -43,6 +168,23 @@
   }
 
   function render(data) {
+    if (currentSnapshot !== null && currentSnapshot !== data.refreshedAt) {
+      for (const selected of Object.values(selections)) selected.clear();
+    }
+    currentSnapshot = data.refreshedAt;
+    currentKeys = data.selectionKeys || [];
+    lastCount = data.count;
+    updateSelection();
+    renderFilters(data.options || {});
+    const total = data.counts.promotery + data.counts["self-signup"] + data.counts.online;
+    for (const [id, value] of Object.entries({
+      total, promotery: data.counts.promotery, self: data.counts["self-signup"],
+      online: data.onlineCounts["IN_STORE,ONLINE"], social: data.onlineCounts["IN_STORE,ONLINE,SOCIAL"],
+    })) document.getElementById("summary-" + id).textContent = format.format(value);
+    const unexpected = Object.entries(data.unexpectedChannels || {});
+    const warning = get("unexpected");
+    warning.hidden = unexpected.length === 0;
+    warning.textContent = unexpected.length ? "نوع قرارداد نامشخص در Pending: " + unexpected.map(([name, count]) => name + " (" + format.format(count) + ")").join("، ") : "";
     for (const button of buttons) {
       button.querySelector("strong").textContent = format.format(data.counts[button.dataset.contractGroup]);
     }
@@ -52,6 +194,17 @@
     get("updated").textContent = "آخرین دریافت داده‌ها " + updatedFormat.format(data.refreshedAt);
     get("rows").replaceChildren(...data.rows.map(row => {
       const tr = document.createElement("tr");
+      const key = JSON.stringify([row.sourceRow, row.caseId]);
+      const select = document.createElement("input");
+      select.type = "checkbox";
+      select.setAttribute("aria-label", "انتخاب قرارداد " + row.caseId);
+      select.checked = selections[activeGroup].has(key);
+      select.addEventListener("change", () => {
+        if (select.checked) selections[activeGroup].add(key);
+        else selections[activeGroup].delete(key);
+        updateSelection();
+      });
+      tr.insertCell().append(select);
       const values = [row.caseId, row.brand, row.englishName, row.category, row.city, row.status,
         channelLabels[row.channel] || row.action, format.format(row.sourceRow)];
       for (const value of values) tr.insertCell().append(isolated(value || "—"));
@@ -73,6 +226,14 @@
     activeRequest = controller;
     const { page, search: query } = filters[activeGroup];
     const params = new URLSearchParams({ group: activeGroup, page, q: query });
+    for (const [field, values] of Object.entries(filters[activeGroup].fields)) {
+      const param = filters[activeGroup].modes?.[field] === "exclude" ? "exclude_" + field : field;
+      for (const value of values) params.append(param, value);
+    }
+    for (const [field, value] of Object.entries(filters[activeGroup].texts || {})) if (value) params.set("text_" + field, value);
+    for (const [field, value] of Object.entries(filters[activeGroup].dates || {})) if (value) params.set("date_" + field, value);
+    if (filters[activeGroup].sort) params.set("sort", filters[activeGroup].sort);
+    if (filters[activeGroup].direction) params.set("direction", filters[activeGroup].direction);
     if (force) params.set("refresh", "1");
     if (activeGroup === "online") {
       const checked = channelOptions.filter(input => input.checked);
@@ -118,9 +279,33 @@
       load();
     });
   }
+  for (const card of workspace.querySelectorAll("[data-summary-channel]")) {
+    card.addEventListener("click", () => {
+      activeGroup = "online";
+      filters.online.page = 1;
+      for (const option of channelOptions) option.checked = option.value === card.dataset.summaryChannel;
+      updateGroup();
+      tabButtons.find(button => button.dataset.contractTab === "preview").click();
+      load();
+    });
+  }
   search.addEventListener("input", () => {
     filters[activeGroup].search = search.value;
     filters[activeGroup].page = 1;
+    activeRequest?.abort();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(load, 300);
+  });
+  get("text-filters").addEventListener("input", event => {
+    const filter = filters[activeGroup];
+    if (event.target.dataset.textFilter) {
+      filter.texts ||= {};
+      filter.texts[event.target.dataset.textFilter] = event.target.value;
+    } else if (event.target.dataset.dateFilter) {
+      filter.dates ||= {};
+      filter.dates[event.target.dataset.dateFilter] = event.target.value;
+    } else return;
+    filter.page = 1;
     activeRequest?.abort();
     clearTimeout(searchTimer);
     searchTimer = setTimeout(load, 300);
@@ -131,7 +316,79 @@
   });
   get("prev").addEventListener("click", () => { filters[activeGroup].page--; load(); });
   get("next").addEventListener("click", () => { filters[activeGroup].page++; load(); });
+  for (const button of workspace.querySelectorAll("[data-sort]")) {
+    button.addEventListener("click", () => {
+      const filter = filters[activeGroup];
+      filter.direction = filter.sort === button.dataset.sort && filter.direction !== "desc" ? "desc" : "asc";
+      filter.sort = button.dataset.sort;
+      filter.page = 1;
+      load();
+    });
+  }
+  get("select-all").addEventListener("click", () => {
+    for (const key of currentKeys) selections[activeGroup].add(key);
+    load();
+  });
+  get("clear-selection").addEventListener("click", () => {
+    selections[activeGroup].clear();
+    load();
+  });
+  get("transfer-preview").addEventListener("click", () => {
+    const report = get("pre-transfer");
+    report.hidden = false;
+    const matchingSelected = currentKeys.filter(key => selections[activeGroup].has(key)).length;
+    const filterSummary = Object.entries(filters[activeGroup].fields)
+      .filter(([, values]) => values.length)
+      .map(([field, values]) => (fieldNames[field] || field) + " " + (filters[activeGroup].modes?.[field] === "exclude" ? "به‌جز " : "شامل ") + values.map(value => value || "خالی").join("، "))
+      .join(" | ");
+    report.textContent = "پیش‌نمایش انتقال · گروه " + activeGroup
+      + " · نتایج فیلتر " + format.format(lastCount)
+      + " · انتخاب‌شده " + format.format(selections[activeGroup].size)
+      + " · انتخاب‌شده در نتایج فعلی " + format.format(matchingSelected)
+      + " · مقصد " + sources[activeGroup][1]
+      + " · فیلترها " + (filterSummary || "بدون فیلتر انتخابی")
+      + " · جست‌وجو " + (filters[activeGroup].search || "ندارد")
+      + " · تعداد قابل انتقال و موارد تکراری یا نیازمند بررسی هنوز تعیین نشده‌اند.";
+    for (const id of ["return-filters", "cancel-preview", "confirm-transfer"]) get(id).hidden = false;
+    tabButtons.find(button => button.dataset.contractTab === "reports").click();
+  });
+  get("return-filters").addEventListener("click", () => tabButtons.find(button => button.dataset.contractTab === "filters").click());
+  get("cancel-preview").addEventListener("click", () => {
+    get("pre-transfer").hidden = true;
+    for (const id of ["return-filters", "cancel-preview", "confirm-transfer"]) get(id).hidden = true;
+    tabButtons.find(button => button.dataset.contractTab === "filters").click();
+  });
   refresh.addEventListener("click", () => load(true));
+  get("preset-save").addEventListener("click", () => {
+    const name = get("preset-name").value.trim();
+    if (!name) return;
+    const presets = readPresets();
+    presets[activeGroup] ||= {};
+    presets[activeGroup][name] = { search: filters[activeGroup].search, fields: filters[activeGroup].fields, modes: filters[activeGroup].modes || {}, texts: filters[activeGroup].texts || {}, dates: filters[activeGroup].dates || {}, channels: channelOptions.filter(input => input.checked).map(input => input.value) };
+    try { localStorage.setItem(presetKey, JSON.stringify(presets)); refreshPresets(); get("preset-list").value = name; }
+    catch { status.textContent = "ذخیرهٔ تنظیم فیلتر انجام نشد."; }
+  });
+  get("preset-apply").addEventListener("click", () => {
+    const preset = readPresets()[activeGroup]?.[get("preset-list").value];
+    if (!preset) return;
+    filters[activeGroup] = { search: preset.search || "", fields: preset.fields || {}, modes: preset.modes || {}, texts: preset.texts || {}, dates: preset.dates || {}, page: 1 };
+    if (activeGroup === "online" && preset.channels) for (const input of channelOptions) input.checked = preset.channels.includes(input.value);
+    updateGroup();
+    load();
+  });
+  get("preset-delete").addEventListener("click", () => {
+    const presets = readPresets();
+    if (!presets[activeGroup]) return;
+    delete presets[activeGroup][get("preset-list").value];
+    try { localStorage.setItem(presetKey, JSON.stringify(presets)); refreshPresets(); }
+    catch { status.textContent = "حذف تنظیم فیلتر انجام نشد."; }
+  });
+  get("filter-reset").addEventListener("click", () => {
+    filters[activeGroup] = { search: "", fields: {}, page: 1 };
+    updateGroup();
+    for (const input of channelOptions) input.checked = true;
+    load();
+  });
   workspace.addEventListener("contract-preview:open", () => {
     if (!loaded && !activeRequest) load();
   });

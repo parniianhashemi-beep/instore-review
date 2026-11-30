@@ -66,6 +66,8 @@
     <ul>
       <li>گروه قرارداد را انتخاب کنید. در گروه آنلاین می‌توانید یک یا هر دو نوع قرارداد را ببینید.</li>
       <li>با شناسه، نام فروشگاه، دسته یا شهر جست‌وجو کنید. شمارهٔ ردیف مبدأ برای پیدا کردن همان نوبت بررسی در شیت است.</li>
+      <li>از فیلترها برای محدود کردن نتایج استفاده کنید و تنظیم دلخواه را با نام ذخیره کنید.</li>
+      <li>ردیف‌ها را انتخاب کنید و پیش‌نمایش انتقال را ببینید. پس از دریافت دادهٔ تازه انتخاب‌ها پاک می‌شوند.</li>
       <li>«به‌روزرسانی داده‌ها» آخرین ردیف‌ها را از شیت می‌خواند. این صفحه پیش‌نمایش است.</li>
     </ul>
     <form method="dialog"><button>بستن</button></form>
@@ -104,13 +106,27 @@
       <button id="contract-refresh" class="contract-refresh" type="button">به‌روزرسانی داده‌ها</button>
     </div>
 
+    <div class="contract-summary" aria-label="خلاصه قراردادهای واجد شرایط">
+      <article><strong id="summary-total">—</strong><b>Total Contracts</b></article>
+      <article><strong id="summary-promotery">—</strong><b>Promotery</b></article>
+      <article><strong id="summary-self">—</strong><b>Self Sign-up</b></article>
+      <button type="button" data-summary-channel="IN_STORE,ONLINE"><strong id="summary-online">—</strong><b>Online / Instore</b></button>
+      <button type="button" data-summary-channel="IN_STORE,ONLINE,SOCIAL"><strong id="summary-social">—</strong><b>Online / Instore / Social</b></button>
+    </div>
+    <p id="contract-unexpected" class="contract-warning" role="status" hidden></p>
+    <nav class="contract-tabs" aria-label="بخش‌های بررسی قرارداد">
+      <button type="button" data-contract-tab="filters" aria-pressed="true">Filters</button>
+      <button type="button" data-contract-tab="preview" aria-pressed="false">Preview</button>
+      <button type="button" data-contract-tab="reports" aria-pressed="false">Reports</button>
+      <button type="button" data-contract-tab="history" aria-pressed="false">Upload History</button>
+    </nav>
     <nav class="contract-groups" aria-label="گروه قرارداد">
       <button type="button" data-contract-group="promotery" aria-pressed="true"><bdi>Promotery</bdi><strong>—</strong></button>
       <button type="button" data-contract-group="self-signup" aria-pressed="false"><bdi>Self Sign-up</bdi><strong>—</strong></button>
-      <button type="button" data-contract-group="online" aria-pressed="false"><bdi>Online / Instore</bdi><strong>—</strong></button>
+      <button type="button" data-contract-group="online" aria-pressed="false"><bdi>Online / Instore / Social</bdi><strong>—</strong></button>
     </nav>
 
-    <section class="contract-panel" aria-labelledby="contract-table-title">
+    <section class="contract-panel" id="contract-main-panel" aria-labelledby="contract-table-title">
       <div class="contract-controls">
         <div>
           <h3 id="contract-table-title">قراردادهای واجد شرایط</h3>
@@ -125,19 +141,43 @@
         <label><input type="checkbox" value="IN_STORE,ONLINE" checked> <bdi>Online / Instore</bdi> <span>—</span></label>
         <label><input type="checkbox" value="IN_STORE,ONLINE,SOCIAL" checked> <bdi>Online / Instore / Social</bdi> <span>—</span></label>
       </fieldset>
+      <div id="contract-filters" class="contract-filter-grid" aria-label="فیلتر قراردادها"></div>
+      <div class="contract-filter-grid" id="contract-text-filters">
+        <label>شناسه قرارداد <input type="search" data-text-filter="caseId"></label>
+        <label>نام فارسی <input type="search" data-text-filter="brand"></label>
+        <label>نام انگلیسی <input type="search" data-text-filter="englishName"></label>
+        <label>کد ارجاع <input type="search" data-text-filter="referral"></label>
+        <label>از تاریخ ایجاد <input type="date" data-date-filter="from"></label>
+        <label>تا تاریخ ایجاد <input type="date" data-date-filter="to"></label>
+      </div>
+      <div class="contract-preset">
+        <label>نام تنظیم فیلتر <input id="contract-preset-name" maxlength="80"></label>
+        <button type="button" id="contract-preset-save">ذخیره تنظیم</button>
+        <select id="contract-preset-list" aria-label="تنظیمات ذخیره‌شده"></select>
+        <button type="button" id="contract-preset-apply">اعمال</button>
+        <button type="button" id="contract-preset-delete">حذف</button>
+        <button type="button" id="contract-filter-reset">پاک کردن فیلترها</button>
+      </div>
 
       <p id="contract-status" class="contract-status" role="status"></p>
+      <div class="contract-selection">
+        <button type="button" id="contract-select-all">انتخاب همهٔ نتایج</button>
+        <button type="button" id="contract-clear-selection">پاک کردن انتخاب</button>
+        <button type="button" id="contract-transfer-preview">پیش‌نمایش انتقال</button>
+        <span id="contract-selected-count">۰ انتخاب شده</span>
+      </div>
       <a id="contract-sign-in" href="/merchant-matching" data-workspace="merchant-matching" hidden>ورود به برنامه</a>
       <div id="contract-results" hidden>
         <div class="contract-table-wrap">
           <table aria-labelledby="contract-table-title">
             <thead><tr>
-              <th scope="col">شناسهٔ قرارداد</th>
-              <th scope="col">نام فروشگاه</th>
-              <th scope="col">نام انگلیسی</th>
-              <th scope="col">دسته</th>
-              <th scope="col">شهر</th>
-              <th scope="col">وضعیت قرارداد</th>
+              <th scope="col">انتخاب</th>
+              <th scope="col"><button type="button" data-sort="caseId">شناسهٔ قرارداد ↕</button></th>
+              <th scope="col"><button type="button" data-sort="brand">نام فروشگاه ↕</button></th>
+              <th scope="col"><button type="button" data-sort="englishName">نام انگلیسی ↕</button></th>
+              <th scope="col"><button type="button" data-sort="category">دسته ↕</button></th>
+              <th scope="col"><button type="button" data-sort="city">شهر ↕</button></th>
+              <th scope="col"><button type="button" data-sort="status">وضعیت قرارداد ↕</button></th>
               <th scope="col" id="contract-extra-heading">اقدام</th>
               <th scope="col">ردیف مبدأ</th>
             </tr></thead>
@@ -150,6 +190,18 @@
           <button id="contract-next" type="button">صفحهٔ بعد</button>
         </div>
       </div>
+    </section>
+    <section class="contract-panel" id="contract-reports" hidden>
+      <h3>گزارش انتقال</h3>
+      <p id="contract-pre-transfer" hidden></p>
+      <button type="button" id="contract-return-filters" hidden>بازگشت به فیلترها</button>
+      <button type="button" id="contract-cancel-preview" hidden>لغو</button>
+      <button type="button" id="contract-confirm-transfer" disabled hidden>تأیید انتقال</button>
+      <p>هنوز انتقالی انجام نشده و گزارشی وجود ندارد.</p>
+    </section>
+    <section class="contract-panel" id="contract-history" hidden>
+      <h3>تاریخچهٔ انتقال</h3>
+      <p>هنوز انتقالی ثبت نشده است.</p>
     </section>
   </main>
 
