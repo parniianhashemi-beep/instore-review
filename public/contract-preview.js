@@ -15,12 +15,33 @@
     "IN_STORE,ONLINE": "Online / Instore",
     "IN_STORE,ONLINE,SOCIAL": "Online / Instore / Social",
   };
-  const format = new Intl.NumberFormat("fa-IR");
-  const updatedFormat = new Intl.DateTimeFormat("fa-IR", {
-    dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran",
+  const format = new Intl.NumberFormat("en-US");
+  const summaryFormat = new Intl.NumberFormat("en-US");
+  const updatedFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-latn", {
+    year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
+    hourCycle: "h23", timeZone: "Asia/Tehran",
   });
+  function renderLastUpdate(timestamp) {
+    const parts = Object.fromEntries(updatedFormat.formatToParts(timestamp).map(part => [part.type, part.value]));
+    const label = document.createElement("span");
+    label.textContent = "Last update: ";
+    const date = document.createElement("bdi");
+    date.dir = "ltr";
+    const append = value => {
+      const segment = document.createElement("span");
+      segment.textContent = value;
+      date.append(segment);
+    };
+    append(parts.day + " ");
+    const month = document.createElement("span");
+    month.dir = "rtl";
+    month.textContent = parts.month;
+    date.append(month);
+    append(` ${parts.year}, ${parts.hour}:${parts.minute}`);
+    get("updated").replaceChildren(label, date);
+  }
   const filters = Object.fromEntries(Object.keys(sources).map(group => [group, { search: "", page: 1, fields: {} }]));
-  const fieldNames = { category: "دسته", city: "شهر", status: "وضعیت قرارداد", action: "اقدام", ownership: "نوع مالکیت", channel: "نوع قرارداد", stage: "مرحله ورود اطلاعات", duplicateCheck: "بررسی مشابه", duplicateRating: "درجه تشابه", cleaning: "پاک‌سازی" };
+  const fieldNames = { caseId: "شناسه قرارداد", brand: "نام فارسی", englishName: "نام انگلیسی", referral: "کد ارجاع", category: "دسته", city: "شهر", status: "وضعیت قرارداد", action: "اقدام", ownership: "نوع مالکیت", channel: "نوع قرارداد", stage: "مرحله ورود اطلاعات", duplicateCheck: "بررسی مشابه", duplicateRating: "درجه تشابه", cleaning: "پاک‌سازی" };
   const presetKey = "contract-review-filter-presets-v1";
   function readPresets() {
     try {
@@ -104,7 +125,7 @@
       : a.value.localeCompare(b.value, "fa"));
     const list = get("filter-option-list");
     list.replaceChildren();
-    for (const item of items) {
+    for (const item of items.slice(0, 200)) {
       const label = document.createElement("label");
       label.className = "contract-filter-modal-option";
       const checkbox = document.createElement("input");
@@ -126,6 +147,8 @@
       list.append(label);
     }
     get("filter-no-options").hidden = items.length > 0;
+    get("filter-option-limit").hidden = items.length <= 200;
+    get("filter-option-limit").textContent = "نمایش ۲۰۰ مورد از " + format.format(items.length) + " گزینه. برای یافتن سایر موارد جست‌وجو کنید.";
     updateFilterDraftCount();
   }
 
@@ -224,7 +247,7 @@
       ? "شرط اصلی: قراردادهای بررسی‌نشدهٔ آنلاین و حضوری."
       : activeGroup === "promotery"
         ? "شرط اصلی: PENDING، INDIVIDUAL و کد ارجاع شش‌رقمی."
-        : "شرط اصلی: PENDING، INDIVIDUAL و کد ارجاع غیر شش‌رقمی؛ موارد کنسل شود کنار گذاشته می‌شوند.";
+        : "شرط اصلی: PENDING، INDIVIDUAL و کد ارجاع غیر شش‌رقمی.";
     get("channels").hidden = activeGroup !== "online";
     get("extra-heading").textContent = activeGroup === "online" ? "نوع قرارداد" : "اقدام";
     search.value = filters[activeGroup].search;
@@ -261,7 +284,7 @@
     for (const [id, value] of Object.entries({
       total, promotery: data.counts.promotery, self: data.counts["self-signup"],
       online: data.onlineCounts["IN_STORE,ONLINE"], social: data.onlineCounts["IN_STORE,ONLINE,SOCIAL"],
-    })) document.getElementById("summary-" + id).textContent = format.format(value);
+    })) document.getElementById("summary-" + id).textContent = summaryFormat.format(value);
     const unexpected = Object.entries(data.unexpectedChannels || {});
     const warning = get("unexpected");
     warning.hidden = unexpected.length === 0;
@@ -272,7 +295,7 @@
     for (const input of channelOptions) {
       input.parentElement.querySelector("span").textContent = format.format(data.onlineCounts[input.value]);
     }
-    get("updated").textContent = "آخرین دریافت داده‌ها " + updatedFormat.format(data.refreshedAt);
+    renderLastUpdate(data.refreshedAt);
     get("rows").replaceChildren(...data.rows.map(row => {
       const tr = document.createElement("tr");
       const key = row.selectionKey;
@@ -287,7 +310,7 @@
       });
       tr.insertCell().append(select);
       const values = [row.caseId, row.brand, row.englishName, row.category, row.city, row.status,
-        channelLabels[row.channel] || row.action, row.createdAt, row.referral, format.format(row.sourceRow)];
+        channelLabels[row.channel] || row.action, row.createdAt, row.referral, row.updatedAt, format.format(row.sourceRow)];
       for (const value of values) tr.insertCell().append(isolated(value || "—"));
       return tr;
     }));
@@ -348,6 +371,10 @@
         openFilter(activeGroup === "online" ? "channel" : "action");
         return;
       }
+      if (button.hasAttribute("data-open-text")) {
+        openFilter(button.dataset.openText);
+        return;
+      }
       tabButtons.find(item => item.dataset.contractTab === "filters").click();
       const target = button.hasAttribute("data-open-date")
           ? workspace.querySelector('[data-date-filter="from"]')
@@ -394,6 +421,7 @@
     }
 
     refresh.disabled = true;
+    if (force) { get("refresh-progress").hidden = false; get("refresh-progress").textContent = "0%"; }
     status.textContent = "در حال دریافت قراردادها…";
     status.dataset.error = "false";
     get("results").hidden = true;
@@ -411,6 +439,7 @@
         throw new Error(data.error || "دریافت قراردادها انجام نشد.");
       }
       render(data);
+      if (force) get("refresh-progress").textContent = "100%";
       loaded = true;
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -427,6 +456,7 @@
         get("transfer-preview").disabled = !loaded;
         get("preset-apply").disabled = !loaded;
         get("preset-update").disabled = !loaded;
+        if (force) setTimeout(() => { get("refresh-progress").hidden = true; }, 1000);
       }
     }
   }

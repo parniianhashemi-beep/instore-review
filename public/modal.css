@@ -1,0 +1,13 @@
+.app-modal {
+  box-sizing: border-box;
+  max-width: none;
+  padding: 0;
+  border: 1px solid #dce8f4;
+  border-radius: 16px;
+  background: #fff;
+  color: #172638;
+  box-shadow: 0 20px 70px #102e4b38;
+  overflow: hidden;
+}
+.app-modal::backdrop { background: #10263d80; }
+.app-modal :focus-visible { outline: 3px solid #80c7ff; outline-offset: 2px; }

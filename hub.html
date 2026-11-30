@@ -7,6 +7,7 @@
   <title>Personal Work Hub</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/contract-preview.css">
+  <link rel="stylesheet" href="/modal.css">
   <link rel="stylesheet" href="/task-header.css">
   <style>
     :root {
@@ -100,7 +101,7 @@
   </main>
 
   <main class="contract-page" id="contract-review-workspace" hidden>
-    <dialog id="contract-filter-dialog" class="contract-filter-dialog" aria-labelledby="contract-filter-dialog-title">
+    <dialog id="contract-filter-dialog" class="app-modal contract-filter-dialog" aria-labelledby="contract-filter-dialog-title">
       <div class="contract-filter-modal">
         <header class="contract-filter-modal-header">
           <h2 id="contract-filter-dialog-title"></h2>
@@ -118,6 +119,7 @@
             <span id="contract-filter-option-count" role="status"></span>
           </div>
           <div id="contract-filter-option-list" class="contract-filter-modal-list"></div>
+          <p id="contract-filter-option-limit" hidden></p>
           <p id="contract-filter-no-options" hidden>گزینه‌ای پیدا نشد.</p>
         </div>
         <footer class="contract-filter-modal-footer">
@@ -128,10 +130,12 @@
     </dialog>
     <div class="contract-top">
       <div>
-        <h2>پیش‌نمایش قراردادها</h2>
-        <p id="contract-updated">داده‌ها از شیت‌های مبدأ خوانده می‌شوند.</p>
+        <h2 lang="en" dir="ltr">Unreviewed Contracts</h2>
       </div>
-      <button id="contract-refresh" class="contract-refresh" type="button">به‌روزرسانی داده‌ها</button>
+      <div class="contract-refresh-wrap" dir="ltr">
+        <div class="contract-refresh-controls"><button id="contract-refresh" class="contract-refresh" type="button">Refresh Data</button><span id="contract-refresh-progress" role="status" aria-live="polite" hidden></span></div>
+        <p id="contract-updated" dir="ltr">Last update: —</p>
+      </div>
     </div>
 
     <div class="contract-summary" aria-label="خلاصه قراردادهای واجد شرایط">
@@ -210,6 +214,7 @@
           <label><input type="checkbox" data-column="7" checked> اقدام / نوع</label>
           <label><input type="checkbox" data-column="8" checked> تاریخ ایجاد</label>
           <label><input type="checkbox" data-column="9" checked> کد ارجاع</label>
+          <label><input type="checkbox" data-column="10" checked> تاریخ به‌روزرسانی</label>
         </details>
         <div class="contract-table-wrap">
           <table id="contract-table" aria-labelledby="contract-table-title">
@@ -224,6 +229,7 @@
               <th scope="col"><span id="contract-extra-heading">اقدام</span> <button type="button" data-open-extra aria-label="فیلتر اقدام یا نوع قرارداد">⌄</button></th>
               <th scope="col"><button type="button" data-sort="createdAt">تاریخ ایجاد ↕</button> <button type="button" data-open-date aria-label="فیلتر تاریخ ایجاد">⌄</button></th>
               <th scope="col"><button type="button" data-sort="referral">کد ارجاع ↕</button> <button type="button" data-open-text="referral" aria-label="فیلتر کد ارجاع">⌄</button></th>
+              <th scope="col"><button type="button" data-sort="updatedAt">تاریخ به‌روزرسانی ↕</button></th>
               <th scope="col">ردیف مبدأ</th>
             </tr></thead>
             <tbody id="contract-rows"></tbody>
