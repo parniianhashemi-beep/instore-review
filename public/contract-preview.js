@@ -31,7 +31,7 @@
     get("updated").replaceChildren(label, date);
   }
   const filters = Object.fromEntries(Object.keys(sources).map(group => [group, { search: "", page: 1, fields: {} }]));
-  const fieldNames = { caseId: "شناسه قرارداد", brand: "نام فارسی", englishName: "نام انگلیسی", referral: "کد ارجاع", category: "دسته", city: "شهر", status: "وضعیت قرارداد", action: "اقدام", ownership: "نوع مالکیت", channel: "نوع قرارداد", stage: "مرحله ورود اطلاعات", duplicateCheck: "بررسی مشابه", duplicateRating: "درجه تشابه", cleaning: "پاک‌سازی" };
+  const fieldNames = { caseId: "شناسه قرارداد", brand: "نام فارسی", englishName: "نام انگلیسی", referral: "کد ارجاع", category: "دسته‌بندی", city: "شهر", status: "وضعیت قرارداد", action: "اقدام", ownership: "نوع مالکیت", channel: "نوع قرارداد", stage: "مرحله ورود اطلاعات", duplicateCheck: "بررسی مشابه", duplicateRating: "درجه تشابه", cleaning: "پاک‌سازی" };
   const presetKey = "contract-review-filter-presets-v1";
   function readPresets() {
     try {
