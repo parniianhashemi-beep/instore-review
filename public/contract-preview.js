@@ -278,6 +278,35 @@
     }
   }
   get("column-picker").addEventListener("change", applyColumnVisibility);
+  const table = get("table");
+  table.style.tableLayout = "fixed";
+  for (const header of table.querySelectorAll("thead th")) {
+    const grip = document.createElement("span");
+    grip.className = "contract-column-grip";
+    grip.setAttribute("aria-hidden", "true");
+    grip.title = "برای تغییر عرض ستون بکشید";
+    grip.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      const startX = event.clientX;
+      const startWidth = header.getBoundingClientRect().width;
+      const startTableWidth = table.getBoundingClientRect().width;
+      grip.setPointerCapture(event.pointerId);
+      const move = current => {
+        const width = Math.max(70, startWidth + (startX - current.clientX));
+        header.style.width = width + "px";
+        table.style.width = Math.max(810, startTableWidth + width - startWidth) + "px";
+      };
+      const finish = () => {
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("pointerup", finish);
+        grip.removeEventListener("pointercancel", finish);
+      };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", finish);
+      grip.addEventListener("pointercancel", finish);
+    });
+    header.append(grip);
+  }
   for (const button of workspace.querySelectorAll("[data-open-filter]")) {
     button.addEventListener("click", () => {
       tabButtons.find(item => item.dataset.contractTab === "filters").click();
@@ -384,6 +413,8 @@
     filters[activeGroup].search = search.value;
     filters[activeGroup].page = 1;
     activeRequest?.abort();
+    get("select-all").disabled = true;
+    get("transfer-preview").disabled = true;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(load, 300);
   });
@@ -398,6 +429,8 @@
     } else return;
     filter.page = 1;
     activeRequest?.abort();
+    get("select-all").disabled = true;
+    get("transfer-preview").disabled = true;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(load, 300);
   });

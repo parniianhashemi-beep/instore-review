@@ -96,7 +96,10 @@
 #contract-sign-in { color: var(--hub-blue-dark); }
 .contract-table-wrap { overflow-x: auto; border: 1px solid var(--hub-line); border-radius: 10px; }
 .contract-table-wrap { max-height: 65vh; }
-.contract-table-wrap th { position: sticky; top: 0; z-index: 1; resize: horizontal; overflow: auto; }
+.contract-table-wrap th { position: sticky; top: 0; z-index: 1; }
+.contract-table-wrap #contract-table th, .contract-table-wrap #contract-table td { overflow-wrap: anywhere; }
+.contract-column-grip { position: absolute; left: 0; top: 0; width: 8px; height: 100%; cursor: col-resize; touch-action: none; }
+.contract-column-grip:hover { background: #b7d9f3; }
 .contract-table-wrap th button { border: 0; padding: 0; color: inherit; background: transparent; font: inherit; font-weight: 700; }
 .contract-page #contract-main-panel .contract-table-wrap th button { min-height: 0; border: 0; padding: 2px; color: #31577c; background: transparent; font-size: 13px; }
 .contract-table-wrap table { width: 100%; min-width: 810px; border-collapse: collapse; text-align: start; font-size: 13px; }
